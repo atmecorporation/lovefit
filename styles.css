@@ -1247,3 +1247,11 @@ body,button,input,textarea,select{font-family:var(--cond)!important}
   .hero-scroll-cue i{width:42px!important;height:42px!important}
   .hero-scroll-cue i svg{width:21px;height:21px}
 }
+
+/* HERO MÓVIL: FONDO LIGERAMENTE MÁS A LA DERECHA */
+@media(max-width:700px){
+  .portada{background-position:69% 38%!important}
+}
+@media(max-width:430px){
+  .portada{background-position:71% 36%!important}
+}
