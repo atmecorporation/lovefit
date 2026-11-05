@@ -1132,3 +1132,118 @@ body,button,input,textarea,select{font-family:var(--cond)!important}
 @media(prefers-reduced-motion:reduce){
   .hero-scroll-cue span,.hero-scroll-cue i{animation:none!important}
 }
+
+/* CUE MÓVIL ALINEADO A LA DERECHA: NO TAPA LOS BENEFICIOS */
+@media(max-width:700px){
+  .hero-scroll-cue{
+    left:auto!important;
+    right:18px!important;
+    bottom:18px!important;
+    align-items:flex-end!important;
+    transform:none!important;
+  }
+  .hero-scroll-cue span{text-align:right!important}
+  .hero-scroll-cue:hover,.hero-scroll-cue:focus-visible{transform:translateY(-4px)!important}
+}
+
+/* BOTÓN FLOTANTE PARA VOLVER AL INICIO */
+.boton-arriba{
+  position:fixed;
+  right:clamp(18px,3vw,42px);
+  bottom:clamp(92px,10vh,124px);
+  z-index:90;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border:1px solid #ffffff38;
+  border-radius:50%;
+  background:#15171bf2;
+  color:var(--paper);
+  text-decoration:none;
+  font:400 25px/1 var(--body);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translateY(12px);
+  transition:opacity .25s ease,transform .25s ease,background .2s ease,color .2s ease,visibility 0s linear .25s;
+  box-shadow:0 8px 22px #0008;
+}
+.boton-arriba.is-visible{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:translateY(0);
+  transition:opacity .25s ease,transform .25s ease,background .2s ease,color .2s ease,visibility 0s linear 0s;
+}
+.boton-arriba:hover,.boton-arriba:focus-visible{
+  background:var(--lime);
+  border-color:var(--lime);
+  color:var(--ink);
+  transform:translateY(-4px);
+}
+@media(max-width:700px){
+  .boton-arriba{
+    right:16px;
+    bottom:calc(88px + env(safe-area-inset-bottom));
+    width:40px;
+    height:40px;
+    font-size:23px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .boton-arriba{transition:none!important}
+}
+
+/* BOTÓN ARRIBA: ACABADO DE MARCA Y SEPARACIÓN DE LA BARRA DEL PEDIDO */
+.boton-arriba{
+  right:clamp(18px,3vw,42px)!important;
+  bottom:calc(96px + env(safe-area-inset-bottom))!important;
+  width:46px!important;
+  height:46px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:var(--lime)!important;
+  color:var(--ink)!important;
+  box-shadow:4px 4px 0 #ef382fcc,0 10px 24px #0009!important;
+  font-size:0!important;
+}
+.boton-arriba svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.boton-arriba:hover,.boton-arriba:focus-visible{
+  background:#ecff78!important;
+  color:var(--ink)!important;
+  box-shadow:5px 5px 0 var(--red),0 12px 28px #000a!important;
+  transform:translateY(-4px)!important;
+}
+@media(max-width:700px){
+  .boton-arriba{
+    right:16px!important;
+    bottom:calc(84px + env(safe-area-inset-bottom))!important;
+    width:42px!important;
+    height:42px!important;
+  }
+  .boton-arriba svg{width:21px;height:21px}
+}
+
+/* BOTÓN DEL HERO: MISMO ACABADO QUE VOLVER ARRIBA */
+.hero-scroll-cue i{
+  display:grid!important;
+  place-items:center!important;
+  width:46px!important;
+  height:46px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:var(--lime)!important;
+  color:var(--ink)!important;
+  font-size:0!important;
+  box-shadow:4px 4px 0 #ef382fcc,0 10px 24px #0009!important;
+}
+.hero-scroll-cue i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero-scroll-cue:hover i,.hero-scroll-cue:focus-visible i{
+  background:#ecff78!important;
+  box-shadow:5px 5px 0 var(--red),0 12px 28px #000a!important;
+}
+@media(max-width:700px){
+  .hero-scroll-cue i{width:42px!important;height:42px!important}
+  .hero-scroll-cue i svg{width:21px;height:21px}
+}

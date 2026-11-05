@@ -234,6 +234,13 @@ window.addEventListener("scroll",function(){var header=document.querySelector(".
   window.addEventListener("scroll",actualizar,{passive:true});
 })();
 (function(){
+  var boton=document.getElementById("botonArriba");
+  if(!boton)return;
+  function actualizar(){boton.classList.toggle("is-visible",window.scrollY>420);}
+  actualizar();
+  window.addEventListener("scroll",actualizar,{passive:true});
+})();
+(function(){
   var header=document.querySelector(".cabecera");
   var toggle=document.querySelector(".nav-toggle");
   var menu=document.getElementById("menuCategorias");
