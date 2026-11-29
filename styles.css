@@ -1738,3 +1738,13 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   #grupos .tarjeta .pasos{display:flex;width:100%;justify-content:space-between;min-height:34px!important;border-radius:8px!important}
   #grupos .tarjeta .pasos button{width:38px!important;height:34px!important}
 }
+
+/* ===== TÍTULOS DE SECCIÓN: tamaño final (más chicos que el título del inicio) ===== */
+body .seccion{padding-top:clamp(56px,6vw,88px)!important}
+body .seccion .seccion-cabeza{gap:14px!important;margin-bottom:clamp(28px,3vw,40px)!important}
+body .seccion .seccion-cabeza h2{max-width:22ch!important;font-size:clamp(40px,4.2vw,64px)!important;line-height:.95!important;letter-spacing:-.02em!important}
+body .seccion .seccion-cabeza p{font-size:clamp(16px,1.2vw,19px)!important}
+@media(max-width:700px){
+  body .seccion{padding-top:52px!important}
+  body .seccion .seccion-cabeza h2{max-width:14ch!important;font-size:clamp(36px,10.5vw,46px)!important}
+}
