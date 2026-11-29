@@ -1782,3 +1782,16 @@ body .referencia-card,body .referencia-card--instagram{background-position:var(-
 body .referencias .referencias-cabeza h2{font-size:clamp(40px,4.2vw,64px)!important;line-height:.95!important;letter-spacing:-.02em!important}
 body .referencias .referencias-cabeza{margin-bottom:clamp(28px,3vw,40px)!important}
 @media(max-width:700px){body .referencias .referencias-cabeza h2{font-size:clamp(36px,10.5vw,46px)!important}}
+
+/* "Pedidos reales" en celular: alineado con el texto, aro visible y puntos indicadores */
+.referencias-puntos{display:none}
+@media(max-width:860px){
+  body .referencias-grid{margin:0 -6px!important;padding:8px 6px 10px!important;scroll-padding-inline:6px;gap:12px!important}
+  body .referencia-card,body .referencia-card--instagram{flex:0 0 78%!important}
+  body .referencia-card:last-child{margin-right:6px}
+  body .referencia-card b{font-size:24px!important}
+  body .referencia-flecha{margin-top:8px}
+  .referencias-puntos{display:flex;justify-content:center;gap:8px;margin:6px 0 18px}
+  .referencias-puntos button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#ffffff40;cursor:pointer;transition:width .25s,background .25s}
+  .referencias-puntos button.activo{width:24px;background:var(--lime)}
+}

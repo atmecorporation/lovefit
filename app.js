@@ -695,6 +695,16 @@ window.addEventListener("scroll",function(){var header=document.querySelector(".
   actualizar();
   window.addEventListener("scroll",actualizar,{passive:true});
 })();
+// "Pedidos reales" en celular: puntos que indican qué tarjeta se ve (y llevan a cada una)
+(function(){
+  var fila=document.querySelector(".referencias-grid"),puntos=document.getElementById("referenciasPuntos");
+  if(!fila||!puntos)return;
+  var botones=puntos.querySelectorAll("button"),tarjetas=fila.children;
+  function actual(){var i=0,menor=1e9;for(var k=0;k<tarjetas.length;k++){var d=Math.abs(tarjetas[k].offsetLeft-fila.offsetLeft-fila.scrollLeft);if(d<menor){menor=d;i=k;}}return i;}
+  function marcar(){var i=actual();for(var k=0;k<botones.length;k++)botones[k].classList.toggle("activo",k===i);}
+  var t;fila.addEventListener("scroll",function(){clearTimeout(t);t=setTimeout(marcar,60);},{passive:true});
+  puntos.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var i=Array.prototype.indexOf.call(botones,b);var c=tarjetas[i];if(c)fila.scrollTo({left:c.offsetLeft-fila.offsetLeft-6,behavior:"smooth"});});
+})();
 (function(){
   var header=document.querySelector(".cabecera");
   var toggle=document.querySelector(".nav-toggle");
