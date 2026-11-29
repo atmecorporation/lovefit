@@ -20,7 +20,9 @@ function iguales(a, b) {
 }
 
 function claveCorrecta(clave) {
-  if (typeof clave !== "string" || !clave) return false;
+  if (typeof clave !== "string") return false;
+  clave = clave.trim();
+  if (!clave) return false;
   if (process.env.ADMIN_PASSWORD) return iguales(clave, process.env.ADMIN_PASSWORD);
   return iguales(crypto.scryptSync(clave, SAL, 32).toString("hex"), HASH);
 }
