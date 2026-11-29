@@ -1593,3 +1593,8 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .fp-comprar{grid-column:1/-1;min-height:46px!important;font-size:14px!important}
   .fp-en-carrito,.fp-error{grid-column:1/-1}
 }
+
+/* Barra de compra en celular: centrada (se extiende 16px a cada lado, sin tope de ancho) */
+@media(max-width:760px){
+  .ficha-producto .fp-compra{max-width:none!important;width:auto;margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
+}
