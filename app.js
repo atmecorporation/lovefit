@@ -56,6 +56,19 @@ function prepararDatos() {
   RACK.forEach(function (f) { f.ids = f.ids.filter(function (id) { return indice[id]; }); });
 }
 function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+// Etiqueta de las tarjetas y menú de cada categoría (editables en /admin; si no hay valor, se usa el criterio antiguo).
+function etiquetaGrupo(g) { return g.badge != null ? g.badge : g.id === "packs-pdf" ? "PACK" : g.id.indexOf("-pdf") > -1 ? "NUEVO" : ""; }
+function menuDeGrupo(g) { return g.menu || (g.id.indexOf("-pdf") > -1 ? "novedades" : "productos"); }
+function montarMenu() {
+  [["productos", "menuProductos"], ["novedades", "menuNovedades"]].forEach(function (par) {
+    var sub = document.getElementById(par[1]);
+    if (!sub) return;
+    var enlaces = GRUPOS.filter(function (g) { return menuDeGrupo(g) === par[0]; });
+    sub.innerHTML = enlaces.map(function (g) { return '<a href="#' + esc(g.id) + '">' + esc(g.nombre) + "</a>"; }).join("");
+    var grupo = sub.closest(".nav-grupo");
+    if (grupo) grupo.style.display = enlaces.length ? "" : "none";
+  });
+}
 function foto(it) { return it.f || ("fotos/" + it.id + ".webp"); }
 
 function soles(c) { return "S/ " + (c / 100).toFixed(2); }
@@ -76,7 +89,7 @@ function montar() {
     return '<section class="grupo' + (g.oscuro ? " oscuro" : "") + '" id="' + g.id + '" style="--color:' + g.color + '">' +
       '<div class="grupo-titulo"><i></i><div><h3>' + esc(g.nombre) + '</h3><span>' + esc(g.nota) + '</span></div></div>' +
       '<div class="tarjetas" style="--cols:' + g.cols + '">' + g.items.map(function (it) {
-        var badge = it.a ? "OFERTA" : g.id === "packs-pdf" ? "PACK" : g.id.indexOf("-pdf") > -1 ? "NUEVO" : "";
+        var badge = it.a ? "OFERTA" : etiquetaGrupo(g);
         var searchText = (it.n + " " + it.d + " " + g.nombre + " " + g.nota).toLowerCase().replace(/"/g, "&quot;");
         return '<article class="tarjeta" data-search="' + searchText + '"><div class="foto"><span class="foto-badge' + (badge ? "" : " is-empty") + '">' + badge + '</span><img src="' + foto(it) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async"></div>' +
           '<div class="tarjeta-cuerpo"><h4>' + esc(it.n) + '</h4><p>' + esc(it.d) + '</p><div class="precio-fila"><div class="precio">' +
@@ -184,6 +197,7 @@ document.addEventListener("click", function (e) {
 
 function iniciar() {
   prepararDatos();
+  montarMenu();
   montar();
   activarBusqueda();
   pintar();
@@ -229,7 +243,7 @@ window.addEventListener("scroll",function(){var header=document.querySelector(".
   function closeMenu(){closeGroups();header.classList.remove("menu-abierto");toggle.setAttribute("aria-expanded","false");toggle.querySelector("span[aria-hidden]").textContent="☰";}
   toggle.addEventListener("click",function(){var open=!header.classList.contains("menu-abierto");header.classList.toggle("menu-abierto",open);toggle.setAttribute("aria-expanded",String(open));toggle.querySelector("span[aria-hidden]").textContent=open?"×":"☰";});
   groups.forEach(function(group){var button=group.querySelector(".nav-grupo-boton");if(!button)return;button.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var open=!group.classList.contains("is-open");closeGroups();group.classList.toggle("is-open",open);button.setAttribute("aria-expanded",String(open));});});
-  menu.querySelectorAll("a").forEach(function(link){link.addEventListener("click",closeMenu);});
+  menu.addEventListener("click",function(e){if(e.target.closest("a"))closeMenu();});
   document.addEventListener("click",function(e){if(!header.contains(e.target))closeMenu();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
   window.addEventListener("resize",function(){if(window.innerWidth>980)closeMenu();},{passive:true});

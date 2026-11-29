@@ -14,7 +14,14 @@ function responder(res, estado, datos) {
 function validarGrupos(grupos) {
   if (!Array.isArray(grupos) || !grupos.length) return "Catálogo vacío o inválido.";
   for (const g of grupos) {
-    if (!g || typeof g.id !== "string" || !Array.isArray(g.items)) return "Categoría inválida.";
+    if (!g || typeof g.id !== "string" || !/^[a-z0-9-]+$/.test(g.id) || !Array.isArray(g.items)) return "Categoría inválida.";
+    if (typeof g.nombre !== "string" || !g.nombre.trim()) return "Hay una categoría sin nombre.";
+    // el color se inserta en el estilo de la tienda: solo se aceptan #rrggbb o var(--nombre)
+    const colorOk = (c) => c == null || /^#[0-9a-f]{6}$/i.test(c) || /^var\(--[a-z-]+\)$/.test(c);
+    if (!colorOk(g.color) || !colorOk(g.hex)) return `Color inválido en "${g.nombre}".`;
+    if (g.menu != null && !["productos", "novedades"].includes(g.menu)) return "Menú inválido.";
+    if (g.badge != null && !["", "NUEVO", "PACK"].includes(g.badge)) return "Etiqueta inválida.";
+    if (g.cols != null && ![2, 3, 4].includes(g.cols)) return "Columnas inválidas.";
     for (const it of g.items) {
       if (!it || typeof it.id !== "string" || !/^[a-z0-9-]+$/.test(it.id)) return "Producto con id inválido.";
       if (typeof it.n !== "string" || !it.n.trim()) return "Hay un producto sin nombre.";
