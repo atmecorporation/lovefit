@@ -10,7 +10,12 @@ const DURACION_MS = 30 * 24 * 60 * 60 * 1000; // la sesión dura 30 días
 
 function secreto() {
   const s = process.env.SESSION_SECRET || tokenBlob();
-  if (!s) throw new Error("Falta conectar Vercel Blob al proyecto (Storage → Blob → Connect) y luego hacer Redeploy.");
+  if (!s) {
+    // Diagnóstico: solo nombres de variables, nunca valores.
+    const vistas = Object.keys(process.env).filter((k) => /BLOB|READ_WRITE|STORE/i.test(k));
+    throw new Error("Falta conectar Vercel Blob al proyecto (Storage → Blob → Connect) y luego hacer Redeploy. " +
+      "[entorno: " + (process.env.VERCEL_ENV || "?") + " · variables Blob vistas: " + (vistas.join(", ") || "ninguna") + "]");
+  }
   return s;
 }
 
