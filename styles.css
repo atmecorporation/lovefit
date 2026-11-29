@@ -1422,3 +1422,13 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
 .carrito-variante{display:block;color:var(--lime);font:600 13px/1.3 var(--cond);letter-spacing:.03em}
 .carrito-total span small{display:block;margin-top:5px;color:var(--tiza-2);font:600 12px/1 var(--cond);letter-spacing:.08em}
 @media(prefers-reduced-motion:reduce){.fp-variantes.sacudir{animation:none}}
+
+/* Encabezado en celular: íconos de menú y carrito sin círculo alrededor */
+@media(max-width:980px){
+  .cabecera .nav-toggle,.cabecera .header-cart{border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important}
+  .cabecera .nav-toggle:hover,.cabecera .nav-toggle:focus-visible,.cabecera .header-cart:hover,.cabecera .header-cart:focus-visible{background:transparent!important;color:var(--lime)!important;transform:none!important}
+  .cabecera.menu-abierto .nav-toggle{background:transparent!important;color:var(--lime)!important}
+  .cabecera .nav-toggle{font-size:26px!important}
+  .cabecera .header-cart svg{width:25px;height:25px}
+  .cabecera .header-cart b{right:-2px!important;top:-2px!important}
+}
