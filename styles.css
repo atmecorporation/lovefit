@@ -1432,3 +1432,11 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .cabecera .header-cart svg{width:25px;height:25px}
   .cabecera .header-cart b{right:-2px!important;top:-2px!important}
 }
+
+/* Confirmación "Agregado" dentro de la barra de abajo (sin cartel flotante encima) */
+.barra-ok{color:var(--lime);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.barra-fija.barra-agregado .barra-info{animation:barraAgregado .5s ease}
+.barra-fija.barra-agregado #waBarra{box-shadow:0 0 0 3px #d7f44a55,0 8px 22px #d7f44a33!important}
+.barra-texto{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@keyframes barraAgregado{0%{transform:translateY(0)}35%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.barra-fija.barra-agregado .barra-info{animation:none}}

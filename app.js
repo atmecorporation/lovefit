@@ -233,14 +233,26 @@ function agregarDesdeFicha(comprar) {
 }
 
 var avisoTimer;
+var barraTimer;
 function mostrarAviso(it, v) {
   var aviso = document.getElementById("carritoAviso");
   if (!aviso || document.getElementById("pedido").classList.contains("abierto")) return;
-  aviso.innerHTML = '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + esc(it.n) + (v ? " · " + esc(v) : "") + '</span><a href="#pedido">Ver carrito</a>';
-  aviso.classList.add("visible");
-  clearTimeout(avisoTimer); avisoTimer = setTimeout(ocultarAviso, 3000);
   var cuenta = document.getElementById("headerCartCount");
   if (cuenta) { cuenta.classList.remove("salto"); void cuenta.offsetWidth; cuenta.classList.add("salto"); }
+  var nombre = esc(it.n) + (v ? " · " + esc(v) : "");
+  // si la barra de abajo ya se ve, la confirmación va dentro de ella (un solo "Ver carrito")
+  var barra = document.querySelector(".barra-fija"), texto = document.getElementById("barraTexto");
+  if (barra && texto && barra.classList.contains("is-visible")) {
+    ocultarAviso();
+    texto.innerHTML = '<span class="barra-ok">✓ Agregado</span> · ' + nombre;
+    barra.classList.remove("barra-agregado"); void barra.offsetWidth; barra.classList.add("barra-agregado");
+    clearTimeout(barraTimer);
+    barraTimer = setTimeout(function () { barra.classList.remove("barra-agregado"); pintar(); }, 2200);
+    return;
+  }
+  aviso.innerHTML = '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + nombre + '</span><a href="#pedido">Ver carrito</a>';
+  aviso.classList.add("visible");
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(ocultarAviso, 3000);
 }
 function ocultarAviso() { var a = document.getElementById("carritoAviso"); if (a) a.classList.remove("visible"); }
 
