@@ -251,7 +251,7 @@ function marcarPunto(i) {
 // ---------- zoom dentro de la ficha (estilo Amazon) ----------
 // Computadora: al pasar el mouse la foto se amplía en su lugar y sigue al cursor.
 // Celular: tocar amplía en el punto tocado; arrastrar el dedo recorre la foto; tocar otra vez vuelve.
-var zoomTactil = null;   // el nivel de zoom (1.6x) está en styles.css
+var zoomTactil = null;   // el nivel de zoom (1.3x) está en styles.css
 function moverZoom(slide, clientX, clientY) {
   var r = slide.getBoundingClientRect(), img = slide.querySelector("img");
   if (!r.width || !img) return;
