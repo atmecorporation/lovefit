@@ -1639,3 +1639,20 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
 }
 /* los paneles reciben el foco sin mostrar aro */
 .ficha-producto:focus,.carrito:focus{outline:none}
+
+/* Beneficios: estilo hoja de rutina (numerados, sin recuadros ni íconos) */
+.portada .datos.beneficios{gap:0!important;max-width:560px;border-top:1px solid #ffffff26!important;border-bottom:1px solid #ffffff26;padding:14px 0!important}
+.beneficio{display:block;padding:0 18px;background:none;border:0;border-radius:0;backdrop-filter:none;text-align:left}
+.beneficio:first-child{padding-left:0}
+.beneficio+.beneficio{border-left:1px solid #ffffff26}
+.beneficio-num{display:block;margin-bottom:6px;color:var(--red);font:700 12px/1 var(--cond);letter-spacing:.18em}
+.beneficio b{font:700 17px/1 var(--cond);letter-spacing:.06em;color:var(--paper)}
+.beneficio small{margin-top:4px;color:#a9adb5;font:500 14px/1.25 var(--cond)}
+@media(max-width:700px){
+  .portada .datos.beneficios{padding:12px 0!important}
+  .beneficio{flex-direction:column;gap:0;padding:0 10px;text-align:left}
+  .beneficio:first-child{padding-left:0}
+  .beneficio-num{margin-bottom:5px;font-size:11px}
+  .beneficio b{font-size:14px;letter-spacing:.05em}
+  .beneficio small{font-size:12px}
+}
