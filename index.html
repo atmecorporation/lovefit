@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261129-2">
-<script src="app.js?v=20261129-4" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261129-3">
+<script src="app.js?v=20261129-5" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Love Fit Perú","logo":"fotos/logo.png","sameAs":["https://www.instagram.com/love_fit_peru/","https://www.tiktok.com/@love.fit.pe","https://www.facebook.com/profile.php?id=61575625453404","https://www.youtube.com/@LoveFitPer%C3%BA"],"contactPoint":{"@type":"ContactPoint","telephone":"+51984391301","contactType":"customer service","areaServed":"PE","availableLanguage":"Spanish"}}
 </script>
@@ -220,6 +220,32 @@
     <small>Se abre WhatsApp con tu pedido escrito. Ahí confirmas color, pago y envío. Si no abre, escribe al <span class="numero">984 391 301</span>.</small>
   </footer>
 </aside>
+<div class="ficha-producto-fondo" id="fichaProductoFondo" hidden></div>
+<div class="ficha-producto" id="fichaProducto" role="dialog" aria-modal="true" aria-labelledby="fpNombre" hidden>
+  <button class="ficha-producto-cerrar" id="fpCerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="fp-foto"><img id="fpFoto" src="" alt=""><span class="fp-etiqueta" id="fpEtiqueta" hidden></span></div>
+  <div class="fp-info">
+    <span class="fp-categoria" id="fpCategoria"></span>
+    <h2 id="fpNombre"></h2>
+    <p class="fp-precio" id="fpPrecio"></p>
+    <p class="fp-desc" id="fpDesc"></p>
+    <div class="fp-compra">
+      <div class="fp-cantidad">
+        <span>Cantidad</span>
+        <div class="fp-pasos">
+          <button type="button" id="fpMenos" aria-label="Quitar uno">−</button>
+          <output id="fpCantidad" aria-live="polite">1</output>
+          <button type="button" id="fpMas" aria-label="Agregar uno">+</button>
+        </div>
+        <b id="fpSubtotal"></b>
+      </div>
+      <p class="fp-en-carrito" id="fpEnCarrito" hidden></p>
+      <button class="fp-agregar" id="fpAgregar" type="button">Agregar al carrito</button>
+      <button class="fp-comprar" id="fpComprar" type="button">Comprar ahora</button>
+    </div>
+  </div>
+</div>
+
 <div class="carrito-aviso" id="carritoAviso" role="status" aria-live="polite"></div>
 
 <a class="boton-arriba" id="botonArriba" href="#inicio" aria-label="Volver al inicio" title="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M12 19V5m0 0 6 6m-6-6-6 6"/></svg></a>

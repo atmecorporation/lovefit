@@ -111,6 +111,59 @@ function cerrarCarrito() {
   setTimeout(function () { if (!panel.classList.contains("abierto")) fondo.hidden = true; }, 300);
   if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
 }
+// ---------- ficha de producto (se abre al tocar un producto) ----------
+var fichaId = null, fichaCantidad = 1, fichaFoco = null;
+function abrirProducto(id) {
+  var it = indice[id], modal = document.getElementById("fichaProducto");
+  if (!it || !modal) return;
+  fichaId = id; fichaCantidad = 1; fichaFoco = document.activeElement;
+  var g = it.grupo, etiqueta = it.a ? "OFERTA" : etiquetaGrupo(g);
+  var descuento = it.a ? Math.round((1 - it.p / it.a) * 100) : 0;
+  document.getElementById("fpFoto").src = foto(it);
+  document.getElementById("fpFoto").alt = it.n;
+  document.getElementById("fpEtiqueta").textContent = etiqueta;
+  document.getElementById("fpEtiqueta").hidden = !etiqueta;
+  document.getElementById("fpCategoria").textContent = g.nombre;
+  document.getElementById("fpCategoria").style.setProperty("--color", g.hex || g.color);
+  document.getElementById("fpNombre").textContent = it.n;
+  document.getElementById("fpDesc").textContent = it.d || "";
+  document.getElementById("fpPrecio").innerHTML = soles(it.p) + (it.a ? ' <s>' + soles(it.a) + '</s><em>-' + descuento + '%</em>' : "");
+  pintarFicha();
+  document.getElementById("fichaProductoFondo").hidden = false;
+  modal.hidden = false;
+  requestAnimationFrame(function () { modal.classList.add("abierta"); document.getElementById("fichaProductoFondo").classList.add("abierto"); });
+  document.documentElement.classList.add("carrito-abierto");
+  setTimeout(function () { var x = document.getElementById("fpCerrar"); if (x) x.focus(); }, 60);
+}
+function pintarFicha() {
+  if (!fichaId) return;
+  var it = indice[fichaId], enCarrito = carrito[fichaId] || 0;
+  document.getElementById("fpCantidad").textContent = fichaCantidad;
+  document.getElementById("fpMenos").disabled = fichaCantidad <= 1;
+  document.getElementById("fpSubtotal").textContent = soles(it.p * fichaCantidad);
+  var nota = document.getElementById("fpEnCarrito");
+  nota.hidden = !enCarrito;
+  nota.textContent = enCarrito ? "Ya tienes " + enCarrito + " en tu carrito." : "";
+}
+function cerrarProducto() {
+  var modal = document.getElementById("fichaProducto");
+  if (!modal || modal.hidden) return false;
+  modal.classList.remove("abierta"); document.getElementById("fichaProductoFondo").classList.remove("abierto");
+  if (!document.getElementById("pedido").classList.contains("abierto")) document.documentElement.classList.remove("carrito-abierto");
+  setTimeout(function () { if (!modal.classList.contains("abierta")) { modal.hidden = true; document.getElementById("fichaProductoFondo").hidden = true; } }, 250);
+  fichaId = null;
+  if (fichaFoco && fichaFoco.focus) fichaFoco.focus();
+  return true;
+}
+function agregarDesdeFicha(comprar) {
+  var id = fichaId, it = indice[id];
+  if (!it) return;
+  carrito[id] = Math.min(99, (carrito[id] || 0) + fichaCantidad);
+  pintar();
+  cerrarProducto();
+  if (comprar) abrirCarrito(); else mostrarAviso(it);
+}
+
 var avisoTimer;
 function mostrarAviso(it) {
   var aviso = document.getElementById("carritoAviso");
@@ -135,7 +188,7 @@ function montar() {
       '<div class="tarjetas" style="--cols:' + g.cols + '">' + g.items.map(function (it) {
         var badge = it.a ? "OFERTA" : etiquetaGrupo(g);
         var searchText = (it.n + " " + it.d + " " + g.nombre + " " + g.nota).toLowerCase().replace(/"/g, "&quot;");
-        return '<article class="tarjeta" data-search="' + searchText + '"><div class="foto"><span class="foto-badge' + (badge ? "" : " is-empty") + '">' + badge + '</span><img src="' + foto(it) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async"></div>' +
+        return '<article class="tarjeta" data-ver="' + it.id + '" data-search="' + searchText + '"><button class="tarjeta-ver" type="button" data-ver="' + it.id + '">Ver detalle de ' + esc(it.n) + '</button><div class="foto"><span class="foto-badge' + (badge ? "" : " is-empty") + '">' + badge + '</span><img src="' + foto(it) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async"></div>' +
           '<div class="tarjeta-cuerpo"><h4>' + esc(it.n) + '</h4><p>' + esc(it.d) + '</p><div class="precio-fila"><div class="precio">' +
           (it.a ? '<s>' + soles(it.a) + '</s>' : "") + soles(it.p) + '</div><div data-control="' + it.id + '"></div></div></div></article>';
       }).join("") + '</div></section>';
@@ -176,6 +229,7 @@ function pintar() {
   var pie = document.querySelector(".carrito-pie");
   if (pie) pie.hidden = !ids.length;
   guardarCarrito();
+  pintarFicha();
   document.getElementById("total").textContent = soles(T);
   var panelCarrito = document.getElementById("pedido");
   var estadoPedido = document.getElementById("estadoPedido");
@@ -249,8 +303,20 @@ document.addEventListener("click", function (e) {
   if (e.target.closest('#pedido a[href^="#"]')) cerrarCarrito();
   if (e.target.closest("#cerrarCarrito, #carritoFondo")) { cerrarCarrito(); return; }
 
+  // ficha de producto
+  if (e.target.closest("#fpCerrar, #fichaProductoFondo")) { cerrarProducto(); return; }
+  if (e.target.closest("#fpMenos")) { fichaCantidad = Math.max(1, fichaCantidad - 1); pintarFicha(); return; }
+  if (e.target.closest("#fpMas")) { fichaCantidad = Math.min(99, fichaCantidad + 1); pintarFicha(); return; }
+  if (e.target.closest("#fpAgregar")) { agregarDesdeFicha(false); return; }
+  if (e.target.closest("#fpComprar")) { agregarDesdeFicha(true); return; }
+
   var b = e.target.closest("[data-sumar],[data-restar],[data-eliminar]");
-  if (!b) return;
+  if (!b) {
+    // tocar la tarjeta (fuera de los botones de cantidad) abre el detalle
+    var ver = e.target.closest("[data-ver]");
+    if (ver && !e.target.closest("[data-control]")) abrirProducto(ver.getAttribute("data-ver"));
+    return;
+  }
   if (b.hasAttribute("data-eliminar")) { delete carrito[b.getAttribute("data-eliminar")]; pintar(); }
   else if (b.hasAttribute("data-sumar")) {
     var id = b.getAttribute("data-sumar");
@@ -259,7 +325,7 @@ document.addEventListener("click", function (e) {
   }
   else cambiar(b.getAttribute("data-restar"), -1);
 });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarCarrito(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !cerrarProducto()) cerrarCarrito(); });
 
 function iniciar() {
   prepararDatos();
