@@ -1442,3 +1442,18 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
 @keyframes avisoOk{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.carrito-aviso-ok{animation:none}}
 .carrito-aviso .carrito-aviso-enlace{flex:1;min-width:0;background:none;color:var(--ink);padding:10px;font:inherit;letter-spacing:0;text-transform:none}
+
+/* Beneficios del inicio (envíos, ediciones, regalo): tres recuadros con ícono */
+.portada .datos.beneficios{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;max-width:600px;padding-top:0!important;border-top:0!important;font-size:inherit!important}
+.beneficio{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 12px;background:#ffffff0b;border:1px solid #ffffff1c;border-radius:10px;backdrop-filter:blur(4px)}
+.beneficio svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--lime);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.beneficio p{margin:0;min-width:0}
+.beneficio b{display:block;color:var(--paper);font:700 15px/1.05 var(--cond);letter-spacing:.06em;text-transform:uppercase}
+.beneficio small{display:block;margin-top:3px;color:#b9bdc4;font:500 13.5px/1.2 var(--cond)}
+@media(max-width:700px){
+  .portada .datos.beneficios{gap:8px!important;max-width:none}
+  .beneficio{flex-direction:column;justify-content:flex-start;gap:6px;padding:11px 6px 10px;text-align:center}
+  .beneficio svg{width:22px;height:22px}
+  .beneficio b{font-size:13px;letter-spacing:.05em}
+  .beneficio small{font-size:12px;margin-top:2px}
+}
