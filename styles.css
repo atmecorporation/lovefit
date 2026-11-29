@@ -1576,3 +1576,20 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .ficha-producto .fp-foto{min-height:0;flex:none}
   .ficha-producto .fp-info{display:flex}
 }
+
+/* Zona de compra de la ficha */
+.fp-txt-corto,.fp-agregar-precio{display:none}
+@media(max-width:760px){
+  .fp-compra{grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important;align-items:stretch}
+  .fp-cantidad{grid-column:1;grid-row:1;gap:0!important}
+  .fp-cantidad>span,.fp-cantidad>b{display:none!important}
+  .fp-pasos{height:100%;min-height:52px}
+  .fp-pasos button{width:40px;height:100%;min-height:52px}
+  .fp-pasos output{min-width:28px}
+  .fp-agregar{grid-column:2;grid-row:1;min-height:52px!important;font-size:16px!important;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fp-txt-largo{display:none}
+  .fp-txt-corto,.fp-agregar-precio{display:inline}
+  .fp-agregar-precio{font-variant-numeric:tabular-nums}
+  .fp-comprar{grid-column:1/-1;min-height:46px!important;font-size:14px!important}
+  .fp-en-carrito,.fp-error{grid-column:1/-1}
+}

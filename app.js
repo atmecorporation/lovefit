@@ -345,8 +345,11 @@ function pintarFicha() {
   nota.textContent = enCarrito ? "Ya tienes " + enCarrito + " en tu carrito." : "";
   document.getElementById("fpError").hidden = true;
   ["fpAgregar", "fpComprar"].forEach(function (id) { document.getElementById(id).disabled = sinStock; });
-  document.getElementById("fpAgregar").textContent = sinStock ? "Agotado" : "Agregar al carrito";
-  if (vs.length && !sinStock) document.getElementById("fpAgregar").textContent = fichaVariante ? "Agregar al carrito" : "Elige " + tituloVariante(it).toLowerCase();
+  // en celular el botón muestra "Agregar · S/ precio" (las partes se muestran u ocultan con CSS)
+  var botonAgregar = document.getElementById("fpAgregar");
+  if (sinStock) botonAgregar.textContent = "Agotado";
+  else if (vs.length && !fichaVariante) botonAgregar.textContent = "Elige " + tituloVariante(it).toLowerCase();
+  else botonAgregar.innerHTML = '<span class="fp-txt-largo">Agregar al carrito</span><span class="fp-txt-corto">Agregar</span><span class="fp-agregar-precio"> · ' + soles(it.p * fichaCantidad) + '</span>';
 }
 function cerrarProducto() {
   var modal = document.getElementById("fichaProducto");
