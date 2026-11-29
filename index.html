@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261105-33">
-<script src="app.js?v=20261129-2" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261129-1">
+<script src="app.js?v=20261129-3" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Love Fit Perú","logo":"fotos/logo.png","sameAs":["https://www.instagram.com/love_fit_peru/","https://www.tiktok.com/@love.fit.pe","https://www.facebook.com/profile.php?id=61575625453404","https://www.youtube.com/@LoveFitPer%C3%BA"],"contactPoint":{"@type":"ContactPoint","telephone":"+51984391301","contactType":"customer service","areaServed":"PE","availableLanguage":"Spanish"}}
 </script>
@@ -156,29 +156,6 @@
   </div>
 </section>
 
-<section class="seccion" id="pedido">
-  <div class="envase">
-    <div class="seccion-cabeza">
-      <span class="etiqueta">Tu pedido</span>
-      <h2>Última repetición</h2>
-    </div>
-    <div class="pedido">
-      <div class="lista" id="lista" aria-live="polite"></div>
-      <aside class="resumen">
-        <div>
-          <span class="etiqueta">Total sin envío</span>
-          <div class="total" id="total">S/ 0.00</div>
-        </div>
-        <div class="resumen-estado" id="estadoPedido" aria-live="polite">Tu barra está vacía · agrega un producto para empezar.</div>
-        <div class="medidor" id="medidor"><i></i></div>
-        <p id="mensajeRegalo"></p>
-        <a class="btn btn-wa" id="waPedido" target="_blank" rel="noopener" href="https://wa.me/51984391301?text=Hola%20Love%20Fit%20Per%C3%BA%2C%20quiero%20informaci%C3%B3n%20del%20cat%C3%A1logo">Pedir por WhatsApp</a>
-        <small>Se abre WhatsApp con tu pedido escrito. Ahí confirmas color, pago y envío. Si no abre, escribe al <span class="numero">984 391 301</span>.</small>
-      </aside>
-    </div>
-  </div>
-</section>
-
 <div class="envase">
   <footer class="pie">
     <div class="pie-grid">
@@ -221,6 +198,29 @@
     <a class="btn btn-wa" id="waBarra" target="_blank" rel="noopener" href="https://wa.me/51984391301?text=Hola%20Love%20Fit%20Per%C3%BA%2C%20quiero%20informaci%C3%B3n%20del%20cat%C3%A1logo">Pedir</a>
   </div>
 </div>
+
+<div class="carrito-fondo" id="carritoFondo" hidden></div>
+<aside class="carrito vacio" id="pedido" role="dialog" aria-modal="true" aria-labelledby="carritoTitulo" aria-hidden="true">
+  <header class="carrito-cab">
+    <div>
+      <span class="carrito-etiqueta">Tu pedido</span>
+      <h2 id="carritoTitulo">Carrito <span id="carritoCuenta"></span></h2>
+    </div>
+    <button class="carrito-cerrar" id="cerrarCarrito" type="button" aria-label="Cerrar carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="carrito-regalo">
+    <div class="resumen-estado" id="estadoPedido" aria-live="polite"></div>
+    <div class="medidor" id="medidor"><i></i></div>
+    <p id="mensajeRegalo"></p>
+  </div>
+  <div class="carrito-lista" id="lista" aria-live="polite"></div>
+  <footer class="carrito-pie" hidden>
+    <div class="carrito-total"><span>Total sin envío</span><b id="total">S/ 0.00</b></div>
+    <a class="btn btn-wa carrito-wa" id="waPedido" target="_blank" rel="noopener" href="https://wa.me/51984391301?text=Hola%20Love%20Fit%20Per%C3%BA%2C%20quiero%20informaci%C3%B3n%20del%20cat%C3%A1logo">Pedir por WhatsApp</a>
+    <small>Se abre WhatsApp con tu pedido escrito. Ahí confirmas color, pago y envío. Si no abre, escribe al <span class="numero">984 391 301</span>.</small>
+  </footer>
+</aside>
+<div class="carrito-aviso" id="carritoAviso" role="status" aria-live="polite"></div>
 
 <a class="boton-arriba" id="botonArriba" href="#inicio" aria-label="Volver al inicio" title="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M12 19V5m0 0 6 6m-6-6-6 6"/></svg></a>
 

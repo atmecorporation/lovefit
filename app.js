@@ -78,6 +78,50 @@ function cambiar(id, d) {
   if (q <= 0) delete carrito[id]; else carrito[id] = q;
   pintar();
 }
+
+// ---------- carrito guardado en el navegador ----------
+var CLAVE_CARRITO = "lovefit-carrito";
+function guardarCarrito() { try { localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito)); } catch (e) {} }
+function recuperarCarrito() {
+  try {
+    var c = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || "{}");
+    Object.keys(c).forEach(function (id) { if (indice[id] && c[id] > 0) carrito[id] = Math.min(99, Math.floor(c[id])); });
+  } catch (e) {}
+}
+
+// ---------- carrito lateral ----------
+var ultimoFoco = null;
+function abrirCarrito() {
+  var panel = document.getElementById("pedido"), fondo = document.getElementById("carritoFondo");
+  if (!panel) return;
+  ultimoFoco = document.activeElement;
+  ocultarAviso();
+  fondo.hidden = false;
+  requestAnimationFrame(function () { fondo.classList.add("abierto"); panel.classList.add("abierto"); });
+  panel.setAttribute("aria-hidden", "false");
+  document.documentElement.classList.add("carrito-abierto");
+  setTimeout(function () { var x = document.getElementById("cerrarCarrito"); if (x) x.focus(); }, 60);
+}
+function cerrarCarrito() {
+  var panel = document.getElementById("pedido"), fondo = document.getElementById("carritoFondo");
+  if (!panel || !panel.classList.contains("abierto")) return;
+  panel.classList.remove("abierto"); fondo.classList.remove("abierto");
+  panel.setAttribute("aria-hidden", "true");
+  document.documentElement.classList.remove("carrito-abierto");
+  setTimeout(function () { if (!panel.classList.contains("abierto")) fondo.hidden = true; }, 300);
+  if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+}
+var avisoTimer;
+function mostrarAviso(it) {
+  var aviso = document.getElementById("carritoAviso");
+  if (!aviso || document.getElementById("pedido").classList.contains("abierto")) return;
+  aviso.innerHTML = '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + esc(it.n) + '</span><a href="#pedido">Ver carrito</a>';
+  aviso.classList.add("visible");
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(ocultarAviso, 3000);
+  var cuenta = document.getElementById("headerCartCount");
+  if (cuenta) { cuenta.classList.remove("salto"); void cuenta.offsetWidth; cuenta.classList.add("salto"); }
+}
+function ocultarAviso() { var a = document.getElementById("carritoAviso"); if (a) a.classList.remove("visible"); }
 function controlHTML(id) {
   var q = carrito[id];
   if (!q) return '<button class="btn agregar" type="button" data-sumar="' + id + '">Agregar</button>';
@@ -120,12 +164,22 @@ function pintar() {
   if (cartLink) cartLink.setAttribute("aria-label", unidades ? "Ver carrito, " + unidades + " producto" + (unidades === 1 ? "" : "s") : "Ver carrito vacío");
   document.querySelectorAll("[data-control]").forEach(function (el) { el.innerHTML = controlHTML(el.getAttribute("data-control")); });
   document.getElementById("lista").innerHTML = ids.length ? ids.map(function (id) {
-    return '<div class="linea"><img class="linea-foto" src="' + foto(indice[id]) + '" alt="" width="56" height="56" loading="lazy" decoding="async"><b>' + esc(indice[id].n) + '</b><div class="derecha">' + controlHTML(id) + '<span>' + soles(indice[id].p * carrito[id]) + '</span><button class="eliminar-item" type="button" data-eliminar="' + id + '" aria-label="Eliminar ' + indice[id].n + '" title="Eliminar producto">×</button></div></div>';
-  }).join("") : '<div class="vacio">Tu barra está vacía. Agrega un producto del catálogo para empezar.</div>';
+    var it = indice[id];
+    return '<div class="carrito-item"><img src="' + foto(it) + '" alt="" width="72" height="72" loading="lazy" decoding="async">' +
+      '<div class="carrito-item-info"><b>' + esc(it.n) + '</b><small>' + soles(it.p) + ' c/u</small>' +
+      '<div class="carrito-item-fila"><span class="pasos"><button type="button" data-restar="' + id + '" aria-label="Quitar uno de ' + esc(it.n) + '">−</button><output>' + carrito[id] + '</output><button type="button" data-sumar="' + id + '" aria-label="Agregar uno de ' + esc(it.n) + '">+</button></span>' +
+      '<strong>' + soles(it.p * carrito[id]) + '</strong></div></div>' +
+      '<button class="carrito-quitar" type="button" data-eliminar="' + id + '" aria-label="Eliminar ' + esc(it.n) + '" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button></div>';
+  }).join("") : '<div class="carrito-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l1.4 10.1a2 2 0 0 0 2 1.7h7.9a2 2 0 0 0 1.9-1.4L20.5 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><b>Tu barra está vacía</b><span>Agrega productos del catálogo y arma tu pedido.</span><a class="btn" href="#catalogo">Ver catálogo</a></div>';
+  var cuentaCarrito = document.getElementById("carritoCuenta");
+  if (cuentaCarrito) cuentaCarrito.textContent = unidades ? "(" + unidades + ")" : "";
+  var pie = document.querySelector(".carrito-pie");
+  if (pie) pie.hidden = !ids.length;
+  guardarCarrito();
   document.getElementById("total").textContent = soles(T);
-  var resumen = document.querySelector(".resumen");
+  var panelCarrito = document.getElementById("pedido");
   var estadoPedido = document.getElementById("estadoPedido");
-  if (resumen) resumen.classList.toggle("resumen-vacio", !ids.length);
+  if (panelCarrito) panelCarrito.classList.toggle("vacio", !ids.length);
   if (estadoPedido) estadoPedido.textContent = ids.length ? (gana ? "Tu pedido incluye una portaproteína de regalo." : "Suma productos hasta superar S/129 y recibe un regalo.") : "Tu barra está vacía · agrega un producto para empezar.";
   document.getElementById("medidor").querySelector("i").style.width = Math.min(100, T / REGALO_DESDE * 100) + "%";
   document.getElementById("medidor").classList.toggle("lleno", gana);
@@ -134,7 +188,7 @@ function pintar() {
     : "Pasa los S/129 y te llevas una portaproteína gratis.";
   var pedidoBoton = document.getElementById("waPedido");
   if (pedidoBoton) {
-    pedidoBoton.textContent = ids.length ? "Pedir por WhatsApp" : "Ir al catálogo";
+    pedidoBoton.innerHTML = ids.length ? '<svg class="wa-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/></svg>Pedir por WhatsApp' : "Ir al catálogo";
     pedidoBoton.href = ids.length ? wa : "#catalogo";
     pedidoBoton.target = ids.length ? "_blank" : "_self";
   }
@@ -188,19 +242,33 @@ function activarBusqueda() {
 }
 
 document.addEventListener("click", function (e) {
+  // cualquier enlace a #pedido abre el carrito lateral
+  var enlace = e.target.closest('a[href="#pedido"]');
+  if (enlace) { e.preventDefault(); abrirCarrito(); return; }
+  // los enlaces internos dentro del carrito (p. ej. "Ver catálogo") lo cierran
+  if (e.target.closest('#pedido a[href^="#"]')) cerrarCarrito();
+  if (e.target.closest("#cerrarCarrito, #carritoFondo")) { cerrarCarrito(); return; }
+
   var b = e.target.closest("[data-sumar],[data-restar],[data-eliminar]");
   if (!b) return;
   if (b.hasAttribute("data-eliminar")) { delete carrito[b.getAttribute("data-eliminar")]; pintar(); }
-  else if (b.hasAttribute("data-sumar")) cambiar(b.getAttribute("data-sumar"), 1);
+  else if (b.hasAttribute("data-sumar")) {
+    var id = b.getAttribute("data-sumar");
+    cambiar(id, 1);
+    if (!b.closest("#pedido") && indice[id]) mostrarAviso(indice[id]);
+  }
   else cambiar(b.getAttribute("data-restar"), -1);
 });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarCarrito(); });
 
 function iniciar() {
   prepararDatos();
+  recuperarCarrito();
   montarMenu();
   montar();
   activarBusqueda();
   pintar();
+  if (location.hash === "#pedido") abrirCarrito();
 }
 (function () {
   if (window.LOVEFIT_GRUPOS) return iniciar();
