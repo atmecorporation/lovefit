@@ -1,6 +1,7 @@
 // Panel /admin: login, guardar catálogo y subir fotos a Vercel Blob.
 const { claveCorrecta } = require("./_auth");
-const { RUTA_CATALOGO, guardar } = require("./_blob");
+const { RUTA_CATALOGO, guardar, list } = require("./_blob");
+const { ESTADOS, mesDe, leerMes, modificarMes } = require("./_pedidos");
 
 const intentos = new Map(); // freno simple contra adivinar la contraseña
 
@@ -26,6 +27,9 @@ function validarGrupos(grupos) {
       if (!it || typeof it.id !== "string" || !/^[a-z0-9-]+$/.test(it.id)) return "Producto con id inválido.";
       if (typeof it.n !== "string" || !it.n.trim()) return "Hay un producto sin nombre.";
       if (!Number.isInteger(it.p) || it.p <= 0) return `"${it.n}" no tiene precio válido.`;
+      if (it.e != null && !["", "ultimas", "agotado"].includes(it.e)) return `Disponibilidad inválida en "${it.n}".`;
+      if (it.vt != null && (typeof it.vt !== "string" || it.vt.length > 30)) return `Nombre de opción inválido en "${it.n}".`;
+      if (it.v != null && (!Array.isArray(it.v) || it.v.length > 30 || it.v.some((x) => typeof x !== "string" || !x.trim() || x.length > 40))) return `Opciones inválidas en "${it.n}".`;
     }
   }
   return "";
@@ -73,6 +77,29 @@ module.exports = async function handler(req, res) {
         addRandomSuffix: true, contentType: "application/json"
       });
       return responder(res, 200, { ok: true });
+    }
+
+    if (body.accion === "pedidos") {
+      const mes = /^\d{4}-\d{2}$/.test(body.mes || "") ? body.mes : mesDe(new Date());
+      const { pedidos } = await leerMes(mes);
+      let meses = [mes];
+      if (body.conMeses) {
+        const { blobs } = await list({ prefix: "pedidos/" });
+        meses = Array.from(new Set(blobs.map((b) => (b.pathname.match(/^pedidos\/(\d{4}-\d{2})\.json$/) || [])[1]).filter(Boolean).concat(mesDe(new Date()), mes))).sort().reverse();
+      }
+      return responder(res, 200, { mes, meses, pedidos });
+    }
+
+    if (body.accion === "estadoPedido") {
+      if (!ESTADOS.includes(body.estado)) return responder(res, 400, { error: "Estado inválido." });
+      let encontrado = false;
+      const pedidos = await modificarMes(String(body.mes || ""), (lista) => lista.map((p) => {
+        if (p.codigo !== body.codigo) return p;
+        encontrado = true;
+        return Object.assign({}, p, { estado: body.estado });
+      }));
+      if (!encontrado) return responder(res, 404, { error: "Pedido no encontrado." });
+      return responder(res, 200, { ok: true, pedidos });
     }
 
     return responder(res, 400, { error: "Acción desconocida." });

@@ -45,7 +45,7 @@ var RACK = [
   { t: "Récord personal", r: "S/119", c: "var(--rojo)", ids: ["rack-squat"] }
 ];
 
-var indice = {}, carrito = {};
+var indice = {}, carrito = {};   // carrito: { "id" o "id~Variante": cantidad }
 function prepararDatos() {
   GRUPOS = (window.LOVEFIT_GRUPOS || []).map(function (g) {
     var copia = Object.assign({}, g);
@@ -70,12 +70,22 @@ function montarMenu() {
   });
 }
 function foto(it) { return it.f || ("fotos/" + it.id + ".webp"); }
-
 function soles(c) { return "S/ " + (c / 100).toFixed(2); }
-function total() { return Object.keys(carrito).reduce(function (s, id) { return s + indice[id].p * carrito[id]; }, 0); }
-function cambiar(id, d) {
-  var q = (carrito[id] || 0) + d;
-  if (q <= 0) delete carrito[id]; else carrito[id] = q;
+
+// ---------- variantes y disponibilidad ----------
+function variantes(it) { return Array.isArray(it.v) ? it.v.filter(Boolean) : []; }
+function tituloVariante(it) { return (it.vt || "").trim() || "Opción"; }
+function agotado(it) { return it.e === "agotado"; }
+function ultimas(it) { return it.e === "ultimas"; }
+function claveDe(id, v) { return v ? id + "~" + v : id; }
+function separar(clave) { var i = clave.indexOf("~"); return i < 0 ? { id: clave, v: "" } : { id: clave.slice(0, i), v: clave.slice(i + 1) }; }
+function itemDe(clave) { return indice[separar(clave).id]; }
+function cantidadDe(id) { return Object.keys(carrito).reduce(function (n, k) { return separar(k).id === id ? n + carrito[k] : n; }, 0); }
+
+function total() { return Object.keys(carrito).reduce(function (s, k) { return s + itemDe(k).p * carrito[k]; }, 0); }
+function cambiar(clave, d) {
+  var q = (carrito[clave] || 0) + d;
+  if (q <= 0) delete carrito[clave]; else carrito[clave] = Math.min(99, q);
   pintar();
 }
 
@@ -85,8 +95,33 @@ function guardarCarrito() { try { localStorage.setItem(CLAVE_CARRITO, JSON.strin
 function recuperarCarrito() {
   try {
     var c = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || "{}");
-    Object.keys(c).forEach(function (id) { if (indice[id] && c[id] > 0) carrito[id] = Math.min(99, Math.floor(c[id])); });
+    Object.keys(c).forEach(function (k) {
+      var p = separar(k), it = indice[p.id], vs;
+      if (!it || agotado(it) || !(c[k] > 0)) return;
+      vs = variantes(it);
+      if (vs.length ? vs.indexOf(p.v) < 0 : p.v) return;   // la opción ya no existe
+      carrito[k] = Math.min(99, Math.floor(c[k]));
+    });
   } catch (e) {}
+}
+
+// ---------- código de pedido (aparece en WhatsApp y en el panel) ----------
+function nuevoCodigo() {
+  var letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "LF-", n = new Uint8Array(5);
+  (window.crypto || window.msCrypto).getRandomValues(n);
+  for (var i = 0; i < 5; i++) s += letras[n[i] % letras.length];
+  return s;
+}
+var codigoPedido = nuevoCodigo(), firmaEnviada = null;
+function registrarPedido() {
+  var firma = JSON.stringify(carrito);
+  if (!Object.keys(carrito).length || firma === firmaEnviada) return;
+  firmaEnviada = firma;
+  var datos = JSON.stringify({ codigo: codigoPedido, items: Object.keys(carrito).map(function (k) { var p = separar(k); return { id: p.id, v: p.v, q: carrito[k] }; }) });
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/pedido", new Blob([datos], { type: "application/json" }))) return;
+  } catch (e) {}
+  try { fetch("/api/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: datos, keepalive: true }); } catch (e) {}
 }
 
 // ---------- carrito lateral ----------
@@ -111,23 +146,32 @@ function cerrarCarrito() {
   setTimeout(function () { if (!panel.classList.contains("abierto")) fondo.hidden = true; }, 300);
   if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
 }
+
 // ---------- ficha de producto (se abre al tocar un producto) ----------
-var fichaId = null, fichaCantidad = 1, fichaFoco = null;
+var fichaId = null, fichaCantidad = 1, fichaVariante = "", fichaFoco = null;
 function abrirProducto(id) {
   var it = indice[id], modal = document.getElementById("fichaProducto");
   if (!it || !modal) return;
   fichaId = id; fichaCantidad = 1; fichaFoco = document.activeElement;
-  var g = it.grupo, etiqueta = it.a ? "OFERTA" : etiquetaGrupo(g);
+  var vs = variantes(it);
+  fichaVariante = vs.length === 1 ? vs[0] : "";
+  var g = it.grupo, etiqueta = agotado(it) ? "AGOTADO" : it.a ? "OFERTA" : etiquetaGrupo(g);
   var descuento = it.a ? Math.round((1 - it.p / it.a) * 100) : 0;
   document.getElementById("fpFoto").src = foto(it);
   document.getElementById("fpFoto").alt = it.n;
   document.getElementById("fpEtiqueta").textContent = etiqueta;
   document.getElementById("fpEtiqueta").hidden = !etiqueta;
+  document.getElementById("fpEtiqueta").classList.toggle("es-agotado", agotado(it));
   document.getElementById("fpCategoria").textContent = g.nombre;
   document.getElementById("fpCategoria").style.setProperty("--color", g.hex || g.color);
   document.getElementById("fpNombre").textContent = it.n;
   document.getElementById("fpDesc").textContent = it.d || "";
   document.getElementById("fpPrecio").innerHTML = soles(it.p) + (it.a ? ' <s>' + soles(it.a) + '</s><em>-' + descuento + '%</em>' : "");
+  var caja = document.getElementById("fpVariantes");
+  caja.hidden = !vs.length;
+  caja.innerHTML = vs.length ? '<span class="fp-var-titulo">' + esc(tituloVariante(it)) + ': <b id="fpVarElegida"></b></span><div class="fp-var-opciones">' +
+    vs.map(function (v) { return '<button type="button" data-variante="' + esc(v) + '">' + esc(v) + '</button>'; }).join("") + '</div>' : "";
+  modal.classList.toggle("es-agotado", agotado(it));
   pintarFicha();
   document.getElementById("fichaProductoFondo").hidden = false;
   modal.hidden = false;
@@ -137,13 +181,28 @@ function abrirProducto(id) {
 }
 function pintarFicha() {
   if (!fichaId) return;
-  var it = indice[fichaId], enCarrito = carrito[fichaId] || 0;
+  var it = indice[fichaId], enCarrito = cantidadDe(fichaId), vs = variantes(it), sinStock = agotado(it);
   document.getElementById("fpCantidad").textContent = fichaCantidad;
-  document.getElementById("fpMenos").disabled = fichaCantidad <= 1;
+  document.getElementById("fpMenos").disabled = fichaCantidad <= 1 || sinStock;
+  document.getElementById("fpMas").disabled = sinStock;
   document.getElementById("fpSubtotal").textContent = soles(it.p * fichaCantidad);
+  document.querySelectorAll("#fpVariantes [data-variante]").forEach(function (b) {
+    var activa = b.getAttribute("data-variante") === fichaVariante;
+    b.classList.toggle("activa", activa); b.setAttribute("aria-pressed", String(activa));
+  });
+  var elegida = document.getElementById("fpVarElegida");
+  if (elegida) elegida.textContent = fichaVariante || "elige una";
+  var estado = document.getElementById("fpEstado");
+  estado.hidden = !(sinStock || ultimas(it));
+  estado.className = "fp-estado" + (sinStock ? " es-agotado" : "");
+  estado.textContent = sinStock ? "Agotado por ahora. Escríbenos por WhatsApp si quieres que te avisemos." : "¡Últimas unidades disponibles!";
   var nota = document.getElementById("fpEnCarrito");
   nota.hidden = !enCarrito;
   nota.textContent = enCarrito ? "Ya tienes " + enCarrito + " en tu carrito." : "";
+  document.getElementById("fpError").hidden = true;
+  ["fpAgregar", "fpComprar"].forEach(function (id) { document.getElementById(id).disabled = sinStock; });
+  document.getElementById("fpAgregar").textContent = sinStock ? "Agotado" : "Agregar al carrito";
+  if (vs.length && !sinStock) document.getElementById("fpAgregar").textContent = fichaVariante ? "Agregar al carrito" : "Elige " + tituloVariante(it).toLowerCase();
 }
 function cerrarProducto() {
   var modal = document.getElementById("fichaProducto");
@@ -157,25 +216,39 @@ function cerrarProducto() {
 }
 function agregarDesdeFicha(comprar) {
   var id = fichaId, it = indice[id];
-  if (!it) return;
-  carrito[id] = Math.min(99, (carrito[id] || 0) + fichaCantidad);
+  if (!it || agotado(it)) return;
+  if (variantes(it).length && !fichaVariante) {
+    var err = document.getElementById("fpError");
+    err.textContent = "Elige " + tituloVariante(it).toLowerCase() + " antes de agregar.";
+    err.hidden = false;
+    var caja = document.getElementById("fpVariantes");
+    caja.classList.remove("sacudir"); void caja.offsetWidth; caja.classList.add("sacudir");
+    return;
+  }
+  var clave = claveDe(id, fichaVariante);
+  carrito[clave] = Math.min(99, (carrito[clave] || 0) + fichaCantidad);
   pintar();
   cerrarProducto();
-  if (comprar) abrirCarrito(); else mostrarAviso(it);
+  if (comprar) abrirCarrito(); else mostrarAviso(it, fichaVariante);
 }
 
 var avisoTimer;
-function mostrarAviso(it) {
+function mostrarAviso(it, v) {
   var aviso = document.getElementById("carritoAviso");
   if (!aviso || document.getElementById("pedido").classList.contains("abierto")) return;
-  aviso.innerHTML = '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + esc(it.n) + '</span><a href="#pedido">Ver carrito</a>';
+  aviso.innerHTML = '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + esc(it.n) + (v ? " · " + esc(v) : "") + '</span><a href="#pedido">Ver carrito</a>';
   aviso.classList.add("visible");
   clearTimeout(avisoTimer); avisoTimer = setTimeout(ocultarAviso, 3000);
   var cuenta = document.getElementById("headerCartCount");
   if (cuenta) { cuenta.classList.remove("salto"); void cuenta.offsetWidth; cuenta.classList.add("salto"); }
 }
 function ocultarAviso() { var a = document.getElementById("carritoAviso"); if (a) a.classList.remove("visible"); }
+
+// botón de cada tarjeta: agotado, elegir opción, agregar o cantidad
 function controlHTML(id) {
+  var it = indice[id];
+  if (agotado(it)) return '<button class="btn agregar es-agotado" type="button" disabled>Agotado</button>';
+  if (variantes(it).length) return '<button class="btn agregar" type="button" data-ver="' + id + '">Elegir</button>';
   var q = carrito[id];
   if (!q) return '<button class="btn agregar" type="button" data-sumar="' + id + '">Agregar</button>';
   return '<span class="pasos"><button type="button" data-restar="' + id + '" aria-label="Quitar uno">−</button><output>' + q + '</output><button type="button" data-sumar="' + id + '" aria-label="Agregar uno">+</button></span>';
@@ -186,55 +259,61 @@ function montar() {
     return '<section class="grupo' + (g.oscuro ? " oscuro" : "") + '" id="' + g.id + '" style="--color:' + g.color + '">' +
       '<div class="grupo-titulo"><i></i><div><h3>' + esc(g.nombre) + '</h3><span>' + esc(g.nota) + '</span></div></div>' +
       '<div class="tarjetas" style="--cols:' + g.cols + '">' + g.items.map(function (it) {
-        var badge = it.a ? "OFERTA" : etiquetaGrupo(g);
-        var searchText = (it.n + " " + it.d + " " + g.nombre + " " + g.nota).toLowerCase().replace(/"/g, "&quot;");
-        return '<article class="tarjeta" data-ver="' + it.id + '" data-search="' + searchText + '"><button class="tarjeta-ver" type="button" data-ver="' + it.id + '">Ver detalle de ' + esc(it.n) + '</button><div class="foto"><span class="foto-badge' + (badge ? "" : " is-empty") + '">' + badge + '</span><img src="' + foto(it) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async"></div>' +
-          '<div class="tarjeta-cuerpo"><h4>' + esc(it.n) + '</h4><p>' + esc(it.d) + '</p><div class="precio-fila"><div class="precio">' +
+        var badge = agotado(it) ? "AGOTADO" : it.a ? "OFERTA" : etiquetaGrupo(g);
+        var vs = variantes(it);
+        var searchText = (it.n + " " + it.d + " " + g.nombre + " " + g.nota + " " + vs.join(" ")).toLowerCase().replace(/"/g, "&quot;");
+        var extra = (ultimas(it) && !agotado(it) ? '<span class="tarjeta-ultimas">¡Últimas unidades!</span>' : "") +
+          (vs.length ? '<span class="tarjeta-variantes">' + esc(tituloVariante(it)) + ": " + esc(vs.join(" · ")) + '</span>' : "");
+        return '<article class="tarjeta' + (agotado(it) ? " es-agotado" : "") + '" data-ver="' + it.id + '" data-search="' + searchText + '"><button class="tarjeta-ver" type="button" data-ver="' + it.id + '">Ver detalle de ' + esc(it.n) + '</button><div class="foto"><span class="foto-badge' + (badge ? "" : " is-empty") + (agotado(it) ? " es-agotado" : "") + '">' + badge + '</span><img src="' + foto(it) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async"></div>' +
+          '<div class="tarjeta-cuerpo"><h4>' + esc(it.n) + '</h4><p>' + esc(it.d) + '</p>' + extra + '<div class="precio-fila"><div class="precio">' +
           (it.a ? '<s>' + soles(it.a) + '</s>' : "") + soles(it.p) + '</div><div data-control="' + it.id + '"></div></div></div></article>';
       }).join("") + '</div></section>';
   }).join("");
   document.getElementById("rack").innerHTML = RACK.map(function (f) {
     return '<div class="rack-fila" style="--color:' + f.c + '"><div class="plato"></div><div><h3>' + f.t + '</h3><div class="rango">' + f.r + '</div></div><div class="rack-items">' +
-      f.ids.map(function (id) { return '<button type="button" data-sumar="' + id + '">' + indice[id].n + ' · ' + soles(indice[id].p) + '</button>'; }).join("") + '</div></div>';
+      f.ids.map(function (id) { return '<button type="button" data-sumar="' + id + '">' + esc(indice[id].n) + ' · ' + soles(indice[id].p) + '</button>'; }).join("") + '</div></div>';
   }).join("");
 }
 
 function enlaceWA() {
-  var ids = Object.keys(carrito), t;
-  if (!ids.length) t = "Hola Love Fit Perú, quiero información del catálogo";
-  else t = "Hola Love Fit Perú, quiero pedir:\n" + ids.map(function (id) {
-    return "• " + carrito[id] + " x " + indice[id].n + " (" + soles(indice[id].p * carrito[id]) + ")";
+  var claves = Object.keys(carrito), t;
+  if (!claves.length) t = "Hola Love Fit Perú, quiero información del catálogo";
+  else t = "Hola Love Fit Perú, quiero pedir (pedido " + codigoPedido + "):\n" + claves.map(function (k) {
+    var p = separar(k), it = indice[p.id];
+    return "• " + carrito[k] + " x " + it.n + (p.v ? " — " + tituloVariante(it) + ": " + p.v : "") + " (" + soles(it.p * carrito[k]) + ")";
   }).join("\n") + "\nTotal: " + soles(total()) + (total() > REGALO_DESDE ? "\nCon mi portaproteína de regalo" : "") + "\nEnvío a: ";
   return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
 }
 
 function pintar() {
-  var T = total(), ids = Object.keys(carrito), wa = enlaceWA(), gana = T > REGALO_DESDE;
-  var unidades = Object.keys(carrito).reduce(function (n, id) { return n + carrito[id]; }, 0);
+  // si el carrito cambió después de enviar un pedido, el siguiente lleva otro código
+  if (firmaEnviada !== null && JSON.stringify(carrito) !== firmaEnviada) { codigoPedido = nuevoCodigo(); firmaEnviada = null; }
+  var T = total(), claves = Object.keys(carrito), wa = enlaceWA(), gana = T > REGALO_DESDE;
+  var unidades = claves.reduce(function (n, k) { return n + carrito[k]; }, 0);
   var headerCount = document.getElementById("headerCartCount");
   if (headerCount) headerCount.textContent = unidades;
   var cartLink = document.querySelector(".header-cart");
   if (cartLink) cartLink.setAttribute("aria-label", unidades ? "Ver carrito, " + unidades + " producto" + (unidades === 1 ? "" : "s") : "Ver carrito vacío");
   document.querySelectorAll("[data-control]").forEach(function (el) { el.innerHTML = controlHTML(el.getAttribute("data-control")); });
-  document.getElementById("lista").innerHTML = ids.length ? ids.map(function (id) {
-    var it = indice[id];
+  document.getElementById("lista").innerHTML = claves.length ? claves.map(function (k) {
+    var p = separar(k), it = indice[p.id], nombre = it.n + (p.v ? " (" + p.v + ")" : "");
     return '<div class="carrito-item"><img src="' + foto(it) + '" alt="" width="72" height="72" loading="lazy" decoding="async">' +
-      '<div class="carrito-item-info"><b>' + esc(it.n) + '</b><small>' + soles(it.p) + ' c/u</small>' +
-      '<div class="carrito-item-fila"><span class="pasos"><button type="button" data-restar="' + id + '" aria-label="Quitar uno de ' + esc(it.n) + '">−</button><output>' + carrito[id] + '</output><button type="button" data-sumar="' + id + '" aria-label="Agregar uno de ' + esc(it.n) + '">+</button></span>' +
-      '<strong>' + soles(it.p * carrito[id]) + '</strong></div></div>' +
-      '<button class="carrito-quitar" type="button" data-eliminar="' + id + '" aria-label="Eliminar ' + esc(it.n) + '" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button></div>';
+      '<div class="carrito-item-info"><b>' + esc(it.n) + '</b>' + (p.v ? '<span class="carrito-variante">' + esc(tituloVariante(it)) + ': ' + esc(p.v) + '</span>' : "") + '<small>' + soles(it.p) + ' c/u</small>' +
+      '<div class="carrito-item-fila"><span class="pasos"><button type="button" data-restar="' + esc(k) + '" aria-label="Quitar uno de ' + esc(nombre) + '">−</button><output>' + carrito[k] + '</output><button type="button" data-sumar="' + esc(k) + '" aria-label="Agregar uno de ' + esc(nombre) + '">+</button></span>' +
+      '<strong>' + soles(it.p * carrito[k]) + '</strong></div></div>' +
+      '<button class="carrito-quitar" type="button" data-eliminar="' + esc(k) + '" aria-label="Eliminar ' + esc(nombre) + '" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button></div>';
   }).join("") : '<div class="carrito-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l1.4 10.1a2 2 0 0 0 2 1.7h7.9a2 2 0 0 0 1.9-1.4L20.5 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><b>Tu barra está vacía</b><span>Agrega productos del catálogo y arma tu pedido.</span><a class="btn" href="#catalogo">Ver catálogo</a></div>';
   var cuentaCarrito = document.getElementById("carritoCuenta");
   if (cuentaCarrito) cuentaCarrito.textContent = unidades ? "(" + unidades + ")" : "";
   var pie = document.querySelector(".carrito-pie");
-  if (pie) pie.hidden = !ids.length;
+  if (pie) pie.hidden = !claves.length;
   guardarCarrito();
   pintarFicha();
   document.getElementById("total").textContent = soles(T);
   var panelCarrito = document.getElementById("pedido");
   var estadoPedido = document.getElementById("estadoPedido");
-  if (panelCarrito) panelCarrito.classList.toggle("vacio", !ids.length);
-  if (estadoPedido) estadoPedido.textContent = ids.length ? (gana ? "Tu pedido incluye una portaproteína de regalo." : "Suma productos hasta superar S/129 y recibe un regalo.") : "Tu barra está vacía · agrega un producto para empezar.";
+  if (panelCarrito) panelCarrito.classList.toggle("vacio", !claves.length);
+  if (estadoPedido) estadoPedido.textContent = claves.length ? (gana ? "Tu pedido incluye una portaproteína de regalo." : "Suma productos hasta superar S/129 y recibe un regalo.") : "Tu barra está vacía · agrega un producto para empezar.";
   document.getElementById("medidor").querySelector("i").style.width = Math.min(100, T / REGALO_DESDE * 100) + "%";
   document.getElementById("medidor").classList.toggle("lleno", gana);
   document.getElementById("mensajeRegalo").textContent = gana
@@ -242,29 +321,57 @@ function pintar() {
     : "Pasa los S/129 y te llevas una portaproteína gratis.";
   var pedidoBoton = document.getElementById("waPedido");
   if (pedidoBoton) {
-    pedidoBoton.innerHTML = ids.length ? '<svg class="wa-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/></svg>Pedir por WhatsApp' : "Ir al catálogo";
-    pedidoBoton.href = ids.length ? wa : "#catalogo";
-    pedidoBoton.target = ids.length ? "_blank" : "_self";
+    pedidoBoton.innerHTML = claves.length ? '<svg class="wa-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/></svg>Pedir por WhatsApp' : "Ir al catálogo";
+    pedidoBoton.href = claves.length ? wa : "#catalogo";
+    pedidoBoton.target = claves.length ? "_blank" : "_self";
   }
+  var codigo = document.getElementById("codigoPedido");
+  if (codigo) codigo.textContent = claves.length ? "Pedido " + codigoPedido : "";
   var barraBoton = document.getElementById("waBarra");
   if (barraBoton) {
-    barraBoton.textContent = ids.length ? "Ver carrito" : "Pedir";
-    barraBoton.href = ids.length ? "#pedido" : wa;
-    barraBoton.target = ids.length ? "_self" : "_blank";
-    barraBoton.setAttribute("aria-label", ids.length ? "Ver carrito" : "Pedir por WhatsApp");
+    barraBoton.textContent = claves.length ? "Ver carrito" : "Pedir";
+    barraBoton.href = claves.length ? "#pedido" : wa;
+    barraBoton.target = claves.length ? "_self" : "_blank";
+    barraBoton.setAttribute("aria-label", claves.length ? "Ver carrito" : "Pedir por WhatsApp");
   }
-  document.getElementById("barraTexto").innerHTML = ids.length
+  document.getElementById("barraTexto").innerHTML = claves.length
     ? "<b>" + soles(T) + "</b> · " + (gana ? "con portaproteína gratis" : "regalo al pasar S/129")
     : "<b>Barra vacía</b> · agrega tu primer disco";
 
   var placas = [];
-  ids.forEach(function (id) { for (var i = 0; i < carrito[id]; i++) placas.push(indice[id]); });
+  claves.forEach(function (k) { for (var i = 0; i < carrito[k]; i++) placas.push(itemDe(k)); });
   var html = placas.slice(0, 12).map(function (it) {
     var h = it.p >= 8000 ? 30 : it.p >= 4000 ? 24 : 17;
     return '<i class="placa" style="height:' + h + 'px;--c:' + it.grupo.hex + '"></i>';
   }).join("");
   document.getElementById("ladoIzq").innerHTML = html;
   document.getElementById("ladoDer").innerHTML = html;
+}
+
+// ---------- datos para Google (productos con precio y disponibilidad) ----------
+function publicarDatosGoogle() {
+  var base = location.origin, n = 0, lista = [];
+  GRUPOS.forEach(function (g) {
+    g.items.forEach(function (it) {
+      var imagen = foto(it);
+      lista.push({
+        "@type": "ListItem", position: ++n,
+        item: {
+          "@type": "Product", name: it.n, description: it.d || it.n, category: g.nombre,
+          image: /^https?:/.test(imagen) ? imagen : base + (imagen.charAt(0) === "/" ? "" : "/") + imagen,
+          brand: { "@type": "Brand", name: "Love Fit Perú" },
+          offers: {
+            "@type": "Offer", priceCurrency: "PEN", price: (it.p / 100).toFixed(2), url: base + "/#" + g.id,
+            availability: "https://schema.org/" + (agotado(it) ? "OutOfStock" : ultimas(it) ? "LimitedAvailability" : "InStock")
+          }
+        }
+      });
+    });
+  });
+  var sc = document.getElementById("datosProductos") || document.createElement("script");
+  sc.type = "application/ld+json"; sc.id = "datosProductos";
+  sc.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Catálogo Love Fit Perú", itemListElement: lista });
+  if (!sc.parentNode) document.head.appendChild(sc);
 }
 
 function activarBusqueda() {
@@ -299,12 +406,16 @@ document.addEventListener("click", function (e) {
   // cualquier enlace a #pedido abre el carrito lateral
   var enlace = e.target.closest('a[href="#pedido"]');
   if (enlace) { e.preventDefault(); abrirCarrito(); return; }
+  // al pedir por WhatsApp, el pedido queda registrado en el panel
+  if (e.target.closest("#waPedido") && Object.keys(carrito).length) registrarPedido();
   // los enlaces internos dentro del carrito (p. ej. "Ver catálogo") lo cierran
   if (e.target.closest('#pedido a[href^="#"]')) cerrarCarrito();
   if (e.target.closest("#cerrarCarrito, #carritoFondo")) { cerrarCarrito(); return; }
 
   // ficha de producto
   if (e.target.closest("#fpCerrar, #fichaProductoFondo")) { cerrarProducto(); return; }
+  var opcion = e.target.closest("#fpVariantes [data-variante]");
+  if (opcion) { fichaVariante = opcion.getAttribute("data-variante"); pintarFicha(); return; }
   if (e.target.closest("#fpMenos")) { fichaCantidad = Math.max(1, fichaCantidad - 1); pintarFicha(); return; }
   if (e.target.closest("#fpMas")) { fichaCantidad = Math.min(99, fichaCantidad + 1); pintarFicha(); return; }
   if (e.target.closest("#fpAgregar")) { agregarDesdeFicha(false); return; }
@@ -312,16 +423,19 @@ document.addEventListener("click", function (e) {
 
   var b = e.target.closest("[data-sumar],[data-restar],[data-eliminar]");
   if (!b) {
-    // tocar la tarjeta (fuera de los botones de cantidad) abre el detalle
+    // tocar la tarjeta (o su botón "Elegir") abre el detalle; los botones de cantidad no
     var ver = e.target.closest("[data-ver]");
-    if (ver && !e.target.closest("[data-control]")) abrirProducto(ver.getAttribute("data-ver"));
+    if (ver && (!e.target.closest("[data-control]") || ver.closest("[data-control]"))) abrirProducto(ver.getAttribute("data-ver"));
     return;
   }
   if (b.hasAttribute("data-eliminar")) { delete carrito[b.getAttribute("data-eliminar")]; pintar(); }
   else if (b.hasAttribute("data-sumar")) {
-    var id = b.getAttribute("data-sumar");
-    cambiar(id, 1);
-    if (!b.closest("#pedido") && indice[id]) mostrarAviso(indice[id]);
+    var clave = b.getAttribute("data-sumar"), it = itemDe(clave);
+    if (!it) return;
+    // fuera del carrito, un producto con opciones o agotado se abre en su ficha
+    if (!b.closest("#pedido") && (variantes(it).length || agotado(it))) { abrirProducto(it.id); return; }
+    cambiar(clave, 1);
+    if (!b.closest("#pedido")) mostrarAviso(it, separar(clave).v);
   }
   else cambiar(b.getAttribute("data-restar"), -1);
 });
@@ -334,6 +448,7 @@ function iniciar() {
   montar();
   activarBusqueda();
   pintar();
+  publicarDatosGoogle();
   if (location.hash === "#pedido") abrirCarrito();
 }
 (function () {

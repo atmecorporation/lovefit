@@ -213,7 +213,57 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .toast.ok{border-left-color:var(--verde)}
 .toast.mal{border-left-color:var(--rojo)}
 
+/* ---------- pestañas Catálogo / Pedidos ---------- */
+.pestanas{display:flex;gap:4px;background:#ffffff12;border-radius:12px;padding:4px}
+.pestanas button{border:0;background:none;color:#c9cbd1;border-radius:9px;padding:9px 16px;cursor:pointer;font:700 14px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.pestanas button:hover{color:#fff}
+.pestanas button.activa{background:#fff;color:var(--ink)}
+.pestanas b{background:var(--lima);color:var(--ink);border-radius:20px;padding:2px 7px;font-size:11px;letter-spacing:.02em}
+
+/* ---------- opciones y disponibilidad del producto ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--suave);border:1px solid var(--linea2);border-radius:20px;padding:4px 4px 4px 12px;font-weight:600}
+.chip button{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:0;background:none;color:var(--sub);cursor:pointer;font-size:16px;line-height:1}
+.chip button:hover{background:var(--peligro-hover);color:var(--rojo)}
+.agregar-opcion{display:flex;gap:8px}
+.agregar-opcion input{flex:1}
+.p-agotado{background:var(--po-bg);color:var(--rojo)}
+.p-ultimas{background:var(--pe-bg);color:var(--pe-tx)}
+
+/* ---------- pedidos ---------- */
+.vista-pedidos{max-width:1440px;margin:0 auto;padding:22px 26px 130px}
+.ped-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;background:var(--panel);border:1px solid var(--linea);border-left:8px solid var(--lima);border-radius:var(--r);padding:16px 18px}
+.ped-cab > div{flex:1;min-width:220px}
+.ped-cab h2{font:400 32px/1.05 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.ped-cab p{margin:4px 0 0;color:var(--sub)}
+.ped-cab select{width:auto;min-width:170px}
+.ped-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.ped-filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ped-filtros button{border:1px solid var(--linea2);background:var(--panel);border-radius:20px;padding:7px 13px;cursor:pointer;font:700 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+.ped-filtros button.activo{background:var(--fuerte);border-color:var(--fuerte);color:var(--fuerte-txt)}
+.pedido-fila{display:grid;grid-template-columns:130px minmax(0,1fr) 110px 170px;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
+.pedido-fila:last-child{border-bottom:0}
+.pedido-fila .cod{font:700 16px/1.1 var(--cond);letter-spacing:.06em}
+.pedido-fila .cod small{display:block;color:var(--sub);font:500 13px/1.3 Barlow,sans-serif;letter-spacing:0;margin-top:3px}
+.pedido-fila ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.45}
+.pedido-fila ul b{font-weight:700}
+.pedido-fila ul span{color:var(--sub)}
+.pedido-fila .monto{font:700 19px/1 var(--cond);text-align:right;white-space:nowrap}
+.estado-pedido{font-weight:700}
+.estado-pedido.e-nuevo{border-color:#e6c65a;background:var(--pe-bg);color:var(--pe-tx)}
+.estado-pedido.e-vendido{border-color:#7bc596;background:var(--pv-bg);color:var(--pv-tx)}
+.estado-pedido.e-no-concretado{background:var(--po-bg);color:var(--po-tx)}
+.top-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.top-lista li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center}
+.top-lista i{font:700 13px/26px var(--cond);font-style:normal;text-align:center;border-radius:50%;background:var(--suave);border:1px solid var(--linea)}
+.top-lista span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.top-lista b{font:700 15px/1 var(--cond);white-space:nowrap}
+.cargando{opacity:.55;pointer-events:none}
+
 /* ---------- tablet ---------- */
+@media (max-width:1100px){
+  .ped-cuerpo{grid-template-columns:1fr}
+}
 @media (max-width:1150px){
   .fila{grid-template-columns:60px minmax(0,1fr) 120px 130px 20px}
   .fila .col-cat{display:none}
@@ -228,6 +278,18 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .marca img{width:34px;height:34px}
   .marca h1{font-size:19px}
   .top .texto-largo{display:none}
+  .top-in{height:auto;flex-wrap:wrap;row-gap:8px}
+  .pestanas{order:10;width:100%}
+  .pestanas button{flex:1;justify-content:center}
+  .vista-pedidos{padding:14px 12px 130px}
+  .ped-cab{padding:14px;border-left-width:6px}
+  .ped-cab h2{font-size:24px}
+  .ped-cab select{flex:1}
+  .pedido-fila{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cod monto" "items items" "estado estado";gap:8px 12px;padding:14px 12px}
+  .pedido-fila .cod{grid-area:cod}
+  .pedido-fila ul{grid-area:items}
+  .pedido-fila .monto{grid-area:monto}
+  .pedido-fila select{grid-area:estado}
   .top .btn{padding:9px 12px}
   .layout{display:block;min-height:0}
 
@@ -308,6 +370,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         <img src="../fotos/logo.png" alt="">
         <h1>Panel <span>LoveFit</span></h1>
       </div>
+      <nav class="pestanas" aria-label="Secciones del panel">
+        <button type="button" class="activa" data-vista="catalogo">Catálogo</button>
+        <button type="button" data-vista="pedidos">Pedidos <b id="pedidosNuevos" hidden></b></button>
+      </nav>
       <a class="btn btn-tienda" href="../" target="_blank" rel="noopener" title="Abrir la tienda en otra pestaña">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-5h4v5"/></svg>
         Ver tienda
@@ -320,7 +386,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     </div>
   </header>
 
-  <div class="layout">
+  <div class="layout" id="vistaCatalogo">
     <nav class="lateral" aria-label="Categorías">
       <div class="lateral-in">
         <div class="lateral-cab"><span class="etiqueta">Categorías</span></div>
@@ -355,6 +421,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
           <option value="visible">Visibles</option>
           <option value="oculto">Ocultos</option>
           <option value="oferta">En oferta</option>
+          <option value="agotado">Agotados</option>
+          <option value="ultimas">Últimas unidades</option>
+          <option value="opciones">Con opciones</option>
           <option value="cambios">Con cambios</option>
         </select>
         <button class="btn btn-negro" id="botonNuevo">
@@ -365,6 +434,34 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <div class="tabla" id="tabla"></div>
     </main>
   </div>
+
+  <section class="vista-pedidos hidden" id="vistaPedidos">
+    <div class="ped-cab">
+      <div>
+        <h2>Pedidos</h2>
+        <p>Se guardan cuando un cliente pulsa "Pedir por WhatsApp". El código (LF-…) también llega en su mensaje. Márcalos como vendidos cuando se concreten.</p>
+      </div>
+      <select id="mesPedidos" aria-label="Mes"></select>
+      <button class="btn" id="recargarPedidos" title="Actualizar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="texto-largo">Actualizar</span></button>
+    </div>
+    <div class="resumen" id="resumenPedidos"></div>
+    <div class="ped-cuerpo">
+      <div>
+        <div class="ped-filtros" id="filtroPedidos">
+          <button type="button" class="activo" data-filtro="">Todos</button>
+          <button type="button" data-filtro="nuevo">Por confirmar</button>
+          <button type="button" data-filtro="vendido">Vendidos</button>
+          <button type="button" data-filtro="no-concretado">No concretados</button>
+        </div>
+        <div class="tabla" id="listaPedidos"></div>
+      </div>
+      <aside class="tarjeta">
+        <span class="etiqueta">Lo más pedido del mes</span>
+        <ol class="top-lista" id="topProductos"></ol>
+        <p class="ayuda-campo">Cuenta los pedidos por confirmar y los vendidos (no los "no concretados").</p>
+      </aside>
+    </div>
+  </section>
 
   <div class="cambios" id="barraCambios" role="region" aria-label="Cambios sin publicar">
     <p id="estado">Cambios sin publicar</p>
@@ -444,6 +541,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   function abrirPanel() {
     return cargar().then(function () {
       $("vistaLogin").classList.add("hidden"); $("vistaApp").classList.remove("hidden");
+      cargarPedidos("", true);
     });
   }
 
@@ -509,6 +607,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   }
   function indiceCat(gid) { for (var i = 0; i < grupos.length; i++) if (grupos[i].id === gid) return i; return -1; }
 
+  function plural(p, n) { return n === 1 ? p : /[aeiouáéíóú]$/.test(p) ? p + "s" : p.replace(/ón$/, "on") + "es"; }
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function aSoles(c) { return c == null || c === "" ? "" : (c / 100).toFixed(2); }
   function soles(c) { return "S/ " + (c ? (c / 100).toFixed(2) : "0.00"); }
@@ -585,6 +684,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         if (est === "visible" && it.oculto) return;
         if (est === "oculto" && !it.oculto) return;
         if (est === "oferta" && !it.a) return;
+        if (est === "agotado" && it.e !== "agotado") return;
+        if (est === "ultimas" && it.e !== "ultimas") return;
+        if (est === "opciones" && !(it.v && it.v.length)) return;
         if (est === "cambios" && !nuevos[it.id] && !cambiado(it, g)) return;
         lista.push({ it: it, g: g });
       });
@@ -610,6 +712,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       var it = x.it, g = x.g, p = [];
       p.push(it.oculto ? '<span class="pildora p-oculto">Oculto</span>' : '<span class="pildora p-visible">Visible</span>');
       if (it.a) p.push('<span class="pildora p-oferta">Oferta</span>');
+      if (it.e === "agotado") p.push('<span class="pildora p-agotado">Agotado</span>');
+      if (it.e === "ultimas") p.push('<span class="pildora p-ultimas">Últimas</span>');
+      if (it.v && it.v.length) p.push('<span class="pildora p-neutro">' + it.v.length + ' ' + esc(plural((it.vt || "opción").toLowerCase(), it.v.length)) + '</span>');
       if (nuevos[it.id]) p.push('<span class="pildora p-nuevo">Nuevo</span>');
       else if (cambiado(it, g)) p.push('<span class="pildora p-editado">Editado</span>');
       return '<button class="fila" data-id="' + esc(it.id) + '">' +
@@ -708,6 +813,21 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         '<div><label for="fPrecio">Precio (S/)</label><input id="fPrecio" data-campo="p" inputmode="decimal" placeholder="0.00" value="' + aSoles(it.p) + '"></div>' +
         '<div><label for="fAntes">Precio antes (S/)</label><input id="fAntes" data-campo="a" inputmode="decimal" placeholder="Opcional" value="' + aSoles(it.a) + '"></div>' +
       '</div><div class="ayuda-campo" style="margin-top:-6px">Si llenas "Precio antes", el producto sale como OFERTA con el precio tachado.</div></div>' +
+      '<div class="tarjeta">' +
+        '<div><span class="etiqueta">Disponibilidad</span><div class="segmentos" data-pseg="e">' +
+          [["", "Disponible"], ["ultimas", "Últimas unidades"], ["agotado", "Agotado"]].map(function (o) {
+            return '<button type="button" data-valor="' + o[0] + '"' + ((it.e || "") === o[0] ? ' class="activo"' : "") + '>' + o[1] + '</button>';
+          }).join("") +
+        '</div><div class="ayuda-campo">' + (it.e === "agotado" ? "Se ve en la tienda, pero no se puede comprar." : it.e === "ultimas" ? "Muestra el aviso \u201c¡Últimas unidades!\u201d." : "Se puede comprar normalmente.") + '</div></div>' +
+      '</div>' +
+      '<div class="tarjeta">' +
+        '<div><span class="etiqueta">Opciones para elegir (opcional)</span><div class="ayuda-campo" style="margin:0 0 10px">Por ejemplo colores o modelos. El cliente tendrá que elegir una antes de agregar al carrito, y su elección llega en el WhatsApp.</div></div>' +
+        '<div><label for="fVt">Nombre de la opción</label><input id="fVt" data-campo="vt" value="' + esc(it.vt || "") + '" placeholder="Ej. Color, Modelo, Talla"></div>' +
+        '<div class="chips">' + (it.v || []).map(function (o, i) {
+          return '<span class="chip">' + esc(o) + '<button type="button" data-quitar-opcion="' + i + '" aria-label="Quitar ' + esc(o) + '">×</button></span>';
+        }).join("") + '</div>' +
+        '<div class="agregar-opcion"><input id="fOpcionNueva" placeholder="' + ((it.v || []).length ? "Otra opción" : "Ej. Negro (o varias: Negro, Blanco, Gris)") + '"><button type="button" class="btn" id="fOpcionAgregar">Agregar</button></div>' +
+      '</div>' +
       '<div class="tarjeta">' +
         '<div><label for="fCat">Categoría</label><select id="fCat">' + opcionesGrupo(g.id) + '</select></div>' +
         '<label class="interruptor"><span>Visible en la tienda<small>' + (it.oculto ? "Oculto: los clientes no lo ven." : "Los clientes lo ven en el catálogo.") + '</small></span><input type="checkbox" id="fVisible"' + (it.oculto ? "" : " checked") + '></label>' +
@@ -818,6 +938,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     if (campo === "p" || campo === "a") {
       var c = aCentimos(el.value);
       if (c == null) delete it[campo]; else it[campo] = c;
+    } else if (campo === "vt") {
+      if (el.value.trim()) it.vt = el.value.slice(0, 30); else delete it.vt;
     } else it[campo] = el.value;
     // a un producto nuevo se le arma el id desde su nombre
     if (campo === "n" && nuevos[it.id]) {
@@ -829,6 +951,23 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       }
     }
     pintarLista(); actualizarEstado();
+  });
+
+  // agrega una o varias opciones (separadas por coma) al producto
+  function agregarOpciones(it) {
+    var campo = $("fOpcionNueva"), nuevas = campo.value.split(",").map(function (x) { return x.replace(/~/g, "-").trim().slice(0, 40); }).filter(Boolean);
+    if (!nuevas.length) { campo.focus(); return; }
+    var lista = it.v || [];
+    nuevas.forEach(function (x) { if (lista.indexOf(x) < 0 && lista.length < 30) lista.push(x); });
+    it.v = lista;
+    if (!it.vt) it.vt = "Color";
+    pintarFichaProducto(); pintarLista(); actualizarEstado();
+    setTimeout(function () { $("fOpcionNueva").focus(); }, 0);
+  }
+  $("fichaCuerpo").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.id === "fOpcionNueva" && editando && editando.tipo === "producto") {
+      e.preventDefault(); agregarOpciones(buscar(editando.id).it);
+    }
   });
 
   $("fichaCuerpo").addEventListener("change", function (e) {
@@ -881,6 +1020,19 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     }
 
     var r = buscar(editando.id);
+    if (b.closest("[data-pseg]")) {
+      var valor = b.getAttribute("data-valor");
+      if (valor) r.it.e = valor; else delete r.it.e;
+      pintarFichaProducto(); pintarLista(); actualizarEstado();
+      return;
+    }
+    if (b.hasAttribute("data-quitar-opcion")) {
+      r.it.v.splice(+b.getAttribute("data-quitar-opcion"), 1);
+      if (!r.it.v.length) delete r.it.v;
+      pintarFichaProducto(); pintarLista(); actualizarEstado();
+      return;
+    }
+    if (b.id === "fOpcionAgregar") { agregarOpciones(r.it); return; }
     if (b.id === "fSubir" || b.id === "fBajar") {
       var k = r.i + (b.id === "fSubir" ? -1 : 1);
       r.g.items.splice(r.i, 1); r.g.items.splice(k, 0, r.it);
@@ -916,6 +1068,97 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       img.src = url;
     });
   }
+
+  // ---------- pestañas ----------
+  var vistaActual = "catalogo";
+  document.querySelector(".pestanas").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-vista]");
+    if (!b) return;
+    vistaActual = b.getAttribute("data-vista");
+    document.querySelectorAll(".pestanas [data-vista]").forEach(function (x) { x.classList.toggle("activa", x === b); });
+    $("vistaCatalogo").classList.toggle("hidden", vistaActual !== "catalogo");
+    $("vistaPedidos").classList.toggle("hidden", vistaActual !== "pedidos");
+    window.scrollTo(0, 0);
+    if (vistaActual === "pedidos") cargarPedidos($("mesPedidos").value, !$("mesPedidos").options.length);
+  });
+
+  // ---------- pedidos ----------
+  var pedidos = [], mesPedidos = "", filtroPedido = "";
+  var NOMBRES_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
+  function nombreMes(m) { var p = m.split("-"); return NOMBRES_MES[+p[1] - 1] + " " + p[0]; }
+  function fechaLima(iso) {
+    try { return new Date(iso).toLocaleString("es-PE", { timeZone: "America/Lima", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return iso; }
+  }
+
+  function cargarPedidos(mes, conMeses) {
+    $("vistaPedidos").classList.add("cargando");
+    return api({ accion: "pedidos", mes: mes || "", conMeses: !!conMeses }).then(function (r) {
+      pedidos = r.pedidos || []; mesPedidos = r.mes;
+      if (conMeses) $("mesPedidos").innerHTML = r.meses.map(function (m) { return '<option value="' + m + '">' + nombreMes(m) + '</option>'; }).join("");
+      $("mesPedidos").value = r.mes;
+      pintarPedidos();
+    }).catch(function (e) { toast("No se pudieron leer los pedidos: " + e.message, "mal"); })
+      .then(function () { $("vistaPedidos").classList.remove("cargando"); });
+  }
+  $("mesPedidos").addEventListener("change", function () { cargarPedidos(this.value, false); });
+  $("recargarPedidos").addEventListener("click", function () { cargarPedidos($("mesPedidos").value, false); });
+  $("filtroPedidos").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filtro]");
+    if (!b) return;
+    filtroPedido = b.getAttribute("data-filtro");
+    this.querySelectorAll("[data-filtro]").forEach(function (x) { x.classList.toggle("activo", x === b); });
+    pintarPedidos();
+  });
+
+  function pintarPedidos() {
+    var vendidos = pedidos.filter(function (p) { return p.estado === "vendido"; });
+    var nuevosP = pedidos.filter(function (p) { return p.estado === "nuevo" || !p.estado; });
+    var ventas = vendidos.reduce(function (s, p) { return s + p.total; }, 0);
+    $("resumenPedidos").innerHTML = [
+      ["Pedidos", pedidos.length], ["Por confirmar", nuevosP.length], ["Vendidos", vendidos.length], ["Ventas", soles(ventas)]
+    ].map(function (d) { return '<div class="dato"><span>' + d[0] + '</span><b>' + d[1] + '</b></div>'; }).join("");
+    var marca = $("pedidosNuevos");
+    marca.hidden = !nuevosP.length; marca.textContent = nuevosP.length;
+
+    var lista = pedidos.filter(function (p) { return !filtroPedido || (p.estado || "nuevo") === filtroPedido; }).slice().reverse();
+    $("listaPedidos").innerHTML = lista.length ? lista.map(function (p) {
+      var est = p.estado || "nuevo";
+      return '<div class="pedido-fila">' +
+        '<div class="cod">' + esc(p.codigo) + '<small>' + esc(fechaLima(p.fecha)) + '</small></div>' +
+        '<ul>' + p.items.map(function (i) { return '<li><b>' + i.q + '×</b> ' + esc(i.n) + (i.v ? ' <span>(' + esc(i.v) + ')</span>' : "") + '</li>'; }).join("") + '</ul>' +
+        '<div class="monto">' + soles(p.total) + '</div>' +
+        '<select class="estado-pedido e-' + est + '" data-codigo="' + esc(p.codigo) + '" aria-label="Estado del pedido ' + esc(p.codigo) + '">' +
+          [["nuevo", "Por confirmar"], ["vendido", "Vendido"], ["no-concretado", "No concretado"]].map(function (o) {
+            return '<option value="' + o[0] + '"' + (o[0] === est ? " selected" : "") + '>' + o[1] + '</option>';
+          }).join("") +
+        '</select></div>';
+    }).join("") : '<div class="vacio">' + (pedidos.length ? "No hay pedidos con ese filtro." : "Todavía no hay pedidos en " + nombreMes(mesPedidos) + ".<br>Aparecerán aquí cuando un cliente pulse \u201cPedir por WhatsApp\u201d.") + '</div>';
+
+    var conteo = {};
+    pedidos.forEach(function (p) {
+      if (p.estado === "no-concretado") return;
+      p.items.forEach(function (i) {
+        var k = i.n + (i.v ? " (" + i.v + ")" : "");
+        conteo[k] = (conteo[k] || 0) + i.q;
+      });
+    });
+    var top = Object.keys(conteo).sort(function (a, b) { return conteo[b] - conteo[a]; }).slice(0, 8);
+    $("topProductos").innerHTML = top.length ? top.map(function (k, i) {
+      return '<li><i>' + (i + 1) + '</i><span>' + esc(k) + '</span><b>' + conteo[k] + ' u.</b></li>';
+    }).join("") : '<li class="ayuda-campo" style="display:block">Sin datos todavía.</li>';
+  }
+
+  $("listaPedidos").addEventListener("change", function (e) {
+    var sel = e.target.closest(".estado-pedido");
+    if (!sel) return;
+    var codigo = sel.getAttribute("data-codigo"), estado = sel.value;
+    sel.disabled = true;
+    api({ accion: "estadoPedido", mes: mesPedidos, codigo: codigo, estado: estado }).then(function (r) {
+      pedidos = r.pedidos; pintarPedidos();
+      toast(estado === "vendido" ? "Pedido " + codigo + " marcado como vendido." : "Estado actualizado.", "ok");
+    }).catch(function (err) { toast("No se pudo cambiar: " + err.message, "mal"); pintarPedidos(); });
+  });
 
   // ---------- publicar ----------
   function validar() {
