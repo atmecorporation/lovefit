@@ -515,6 +515,8 @@ document.addEventListener("click", function (e) {
   if (e.target.closest("#fpSiguiente")) { irAFoto(fotoActual() + 1); return; }
   var punto = e.target.closest("#fpPuntos [data-foto]");
   if (punto) { irAFoto(+punto.getAttribute("data-foto")); return; }
+  var mover = e.target.closest("[data-rel-mover]");
+  if (mover) { var l = document.getElementById("fpRelLista"); l.scrollBy({ left: +mover.getAttribute("data-rel-mover") * l.clientWidth * 0.8, behavior: "smooth" }); return; }
   var rel = e.target.closest("[data-rel]");
   if (rel) { abrirProducto(rel.getAttribute("data-rel")); return; }
   var opcion = e.target.closest("#fpVariantes [data-variante]");
