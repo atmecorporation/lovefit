@@ -1656,3 +1656,14 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .beneficio b{font-size:14px;letter-spacing:.05em}
   .beneficio small{font-size:12px}
 }
+
+/* "También te puede gustar" en escritorio: tira simple de 6, sin cajas ni bordes */
+@media(min-width:761px){
+  .fp-rel-lista{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+  .fp-rel{display:flex!important;flex-direction:column;gap:6px;padding:0;background:none!important;border:0!important;border-radius:0}
+  .fp-rel img{width:100%;max-width:104px;height:auto;aspect-ratio:1/1;border-radius:4px;border:0;transition:opacity .2s}
+  .fp-rel:hover img,.fp-rel:focus-visible img{opacity:.8;border:0}
+  .fp-rel span{-webkit-line-clamp:1;font-size:13px;max-width:104px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .2s}
+  .fp-rel:hover span,.fp-rel:focus-visible span{text-decoration-color:var(--lime)}
+  .fp-rel b{font-size:13px}
+}
