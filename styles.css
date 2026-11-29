@@ -1389,3 +1389,10 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .ficha-producto-cerrar{top:12px;right:12px}
 }
 @media(prefers-reduced-motion:reduce){.ficha-producto,.ficha-producto-fondo,.tarjeta[data-ver] .foto img{transition:none}}
+
+/* En celular no hay espacio para el botón flotante "volver arriba" junto a la barra del carrito:
+   se oculta y se usa el botón "↑ Volver al inicio" del pie de página. */
+@media(max-width:700px){
+  .boton-arriba{display:none!important}
+  .volver-arriba{display:flex!important;width:100%!important;justify-content:center;min-height:48px;margin-top:10px}
+}
