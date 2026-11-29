@@ -1727,8 +1727,14 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   #grupos .tarjeta .pasos output{min-width:20px!important;font-size:15px!important}
 }
 
-/* Botón "+" de las tarjetas en celular: cruz dibujada, grande y nítida */
+/* Tarjetas en celular: precio arriba y botón "Agregar" a lo ancho (sin íconos) */
 @media(max-width:560px){
-  #grupos .precio-fila .agregar:not(.es-agotado){width:38px;height:38px;min-height:38px!important}
-  #grupos .precio-fila .agregar:not(.es-agotado):before{content:"";display:block;width:16px;height:16px;margin:0;background:linear-gradient(currentColor,currentColor) center/100% 3px no-repeat,linear-gradient(currentColor,currentColor) center/3px 100% no-repeat;border-radius:2px}
+  #grupos .precio-fila{flex-direction:column;align-items:stretch!important;flex-wrap:nowrap;gap:8px!important}
+  #grupos .precio{flex-direction:row;align-items:baseline;justify-content:flex-start!important;gap:6px;flex-wrap:wrap}
+  #grupos .precio s{order:2;margin:0!important}
+  #grupos .precio-fila .agregar,#grupos .precio-fila .agregar:not(.es-agotado){width:100%;height:34px;min-height:34px!important;padding:0 10px!important;border-radius:8px!important;font:700 13px/1 var(--cond)!important;letter-spacing:.1em}
+  #grupos .precio-fila .agregar:before,#grupos .precio-fila .agregar:not(.es-agotado):before{content:none!important}
+  #grupos .precio-fila [data-control]{width:100%}
+  #grupos .tarjeta .pasos{display:flex;width:100%;justify-content:space-between;min-height:34px!important;border-radius:8px!important}
+  #grupos .tarjeta .pasos button{width:38px!important;height:34px!important}
 }
