@@ -1569,3 +1569,10 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .fp-slide{height:auto!important;display:flex;align-items:center;justify-content:center;background:#0e0f12}
   .fp-foto .fp-slide img{width:100%!important;height:auto!important;max-height:62vh!important;max-height:62dvh!important;aspect-ratio:auto!important}
 }
+
+/* Celular: la ficha es una columna que se desplaza (no cuadrícula), así la foto nunca se encoge */
+@media(max-width:760px){
+  .ficha-producto{display:block!important;overflow-y:auto!important;overflow-x:hidden}
+  .ficha-producto .fp-foto{min-height:0;flex:none}
+  .ficha-producto .fp-info{display:flex}
+}
