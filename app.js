@@ -178,7 +178,8 @@ function abrirCarrito() {
   requestAnimationFrame(function () { fondo.classList.add("abierto"); panel.classList.add("abierto"); });
   panel.setAttribute("aria-hidden", "false");
   document.documentElement.classList.add("carrito-abierto");
-  if (!esTactil()) setTimeout(function () { var x = document.getElementById("cerrarCarrito"); if (x) x.focus(); }, 60);
+  // el foco va al panel (sin aro visible); con Tab se llega a sus botones
+  setTimeout(function () { panel.setAttribute("tabindex", "-1"); try { panel.focus({ preventScroll: true }); } catch (e) { panel.focus(); } }, 60);
 }
 function cerrarCarrito() {
   var panel = document.getElementById("pedido"), fondo = document.getElementById("carritoFondo");
@@ -223,13 +224,13 @@ function abrirProducto(id) {
   modal.hidden = false;
   requestAnimationFrame(function () { modal.classList.add("abierta"); document.getElementById("fichaProductoFondo").classList.add("abierto"); });
   document.documentElement.classList.add("carrito-abierto");
-  if (!esTactil()) setTimeout(function () { var x = document.getElementById("fpCerrar"); if (x) x.focus(); }, 60);
+  setTimeout(function () { modal.setAttribute("tabindex", "-1"); try { modal.focus({ preventScroll: true }); } catch (e) { modal.focus(); } }, 60);
 }
 function pintarGaleria(it) {
   var lista = fotosDe(it), gal = document.getElementById("fpGaleria"), puntos = document.getElementById("fpPuntos");
   quitarZoom();
   gal.innerHTML = lista.map(function (src, i) {
-    return '<div class="fp-slide"><img src="' + esc(src) + '" alt="' + esc(it.n) + (lista.length > 1 ? " — foto " + (i + 1) + " de " + lista.length : "") + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" draggable="false"></div>';
+    return '<div class="fp-slide" style="--fondo:url(&quot;' + esc(src) + '&quot;)"><img src="' + esc(src) + '" alt="' + esc(it.n) + (lista.length > 1 ? " — foto " + (i + 1) + " de " + lista.length : "") + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" draggable="false"></div>';
   }).join("");
   var pista = document.getElementById("fpPista");
   if (pista) pista.textContent = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches ? "Pasa el mouse para ampliar" : "Pellizca para ampliar";

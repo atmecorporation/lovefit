@@ -1605,3 +1605,20 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .fp-galeria{touch-action:pan-x pan-y}
   .fp-galeria.con-zoom{touch-action:none}
 }
+
+/* Foto de la ficha: el espacio sobrante se rellena con la misma foto difuminada (la foto se ve completa encima) */
+.fp-slide{isolation:isolate}
+.fp-slide::before{content:"";position:absolute;inset:-30px;z-index:-1;background:var(--fondo) center/cover no-repeat;filter:blur(28px) brightness(.42) saturate(1.1);transform:scale(1.08)}
+.fp-foto .fp-slide img{background:transparent!important;position:relative}
+@media(min-width:761px){
+  /* foto más grande y cuadrada; la altura de la ficha la marca la foto, sin espacio vacío */
+  .ficha-producto{width:min(1040px,calc(100% - 48px));grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .fp-foto{aspect-ratio:1/1;min-height:0!important;height:auto;max-height:calc(100vh - 48px)}
+  .fp-galeria,.fp-slide{height:100%}
+  .fp-slide{display:flex;align-items:center;justify-content:center}
+  .fp-foto .fp-slide img{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+  /* la columna de información no agranda la ficha: se desplaza dentro si no entra */
+  .fp-info{height:0;min-height:100%;max-height:none;overflow-y:auto;scrollbar-width:thin}
+}
+/* los paneles reciben el foco sin mostrar aro */
+.ficha-producto:focus,.carrito:focus{outline:none}
