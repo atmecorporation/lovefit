@@ -223,9 +223,12 @@ function abrirProducto(id) {
 }
 function pintarGaleria(it) {
   var lista = fotosDe(it), gal = document.getElementById("fpGaleria"), puntos = document.getElementById("fpPuntos");
+  quitarZoom();
   gal.innerHTML = lista.map(function (src, i) {
-    return '<img src="' + esc(src) + '" alt="' + esc(it.n) + (lista.length > 1 ? " — foto " + (i + 1) + " de " + lista.length : "") + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async">';
+    return '<div class="fp-slide"><img src="' + esc(src) + '" alt="' + esc(it.n) + (lista.length > 1 ? " — foto " + (i + 1) + " de " + lista.length : "") + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" draggable="false"></div>';
   }).join("");
+  var pista = document.getElementById("fpPista");
+  if (pista) pista.textContent = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches ? "Pasa el mouse para ampliar" : "Toca la foto para ampliar";
   gal.scrollLeft = 0;
   var varias = lista.length > 1;
   puntos.hidden = !varias;
@@ -236,6 +239,7 @@ function pintarGaleria(it) {
 function fotoActual() { var gal = document.getElementById("fpGaleria"); return gal.clientWidth ? Math.round(gal.scrollLeft / gal.clientWidth) : 0; }
 function irAFoto(i) {
   var gal = document.getElementById("fpGaleria"), n = gal.children.length;
+  quitarZoom();
   if (!n) return;
   i = (i + n) % n;
   gal.scrollTo({ left: i * gal.clientWidth, behavior: "smooth" });
@@ -244,119 +248,63 @@ function irAFoto(i) {
 function marcarPunto(i) {
   document.querySelectorAll("#fpPuntos [data-foto]").forEach(function (b, j) { b.classList.toggle("activo", j === i); });
 }
-// ---------- visor de fotos con zoom ----------
-var visor = { lista: [], i: 0, s: 1, x: 0, y: 0, punteros: {}, pinza: null, arrastre: null, ultimoToque: 0 };
-var ZOOM_MAX = 4, ZOOM_TOQUE = 2.5;
-function abrirVisor(i) {
-  var it = indice[fichaId];
-  if (!it) return;
-  visor.lista = fotosDe(it); visor.i = i || 0;
-  var v = document.getElementById("visor");
-  v.hidden = false;
-  requestAnimationFrame(function () { v.classList.add("abierto"); });
-  var tactil = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-  document.getElementById("visorAyuda").textContent = tactil ? "Pellizca o toca dos veces para acercar" : "Clic o rueda del mouse para acercar";
-  mostrarFotoVisor();
-  setTimeout(function () { document.getElementById("visorCerrar").focus(); }, 50);
+// ---------- zoom dentro de la ficha (estilo Amazon) ----------
+// Computadora: al pasar el mouse la foto se amplía en su lugar y sigue al cursor.
+// Celular: tocar amplía en el punto tocado; arrastrar el dedo recorre la foto; tocar otra vez vuelve.
+var ZOOM = 2.5, zoomTactil = null;
+function moverZoom(slide, clientX, clientY) {
+  var r = slide.getBoundingClientRect(), img = slide.querySelector("img");
+  if (!r.width || !img) return;
+  var px = Math.max(0, Math.min(100, (clientX - r.left) / r.width * 100));
+  var py = Math.max(0, Math.min(100, (clientY - r.top) / r.height * 100));
+  img.style.transformOrigin = px + "% " + py + "%";
 }
-function cerrarVisor() {
-  var v = document.getElementById("visor");
-  if (!v || v.hidden) return false;
-  v.classList.remove("abierto");
-  setTimeout(function () { if (!v.classList.contains("abierto")) v.hidden = true; }, 200);
-  irAFoto(visor.i);   // la galería de la ficha queda en la foto que se vio
-  return true;
+function activarZoom(slide, clientX, clientY) {
+  moverZoom(slide, clientX, clientY);
+  slide.classList.add("con-zoom");
+  document.getElementById("fpGaleria").classList.add("con-zoom");
 }
-function mostrarFotoVisor() {
-  var n = visor.lista.length, img = document.getElementById("visorImg"), it = indice[fichaId];
-  visor.i = (visor.i + n) % n;
-  img.src = visor.lista[visor.i];
-  img.alt = it ? it.n + (n > 1 ? " — foto " + (visor.i + 1) + " de " + n : "") : "";
-  document.getElementById("visorCuenta").textContent = n > 1 ? (visor.i + 1) + " / " + n : "";
-  document.getElementById("visorAnt").hidden = document.getElementById("visorSig").hidden = n < 2;
-  fijarZoom(1, 0, 0, false);
-}
-function fijarZoom(escala, x, y, animar) {
-  var img = document.getElementById("visorImg"), lienzo = document.getElementById("visorLienzo");
-  visor.s = Math.max(1, Math.min(ZOOM_MAX, escala));
-  if (visor.s === 1) { x = 0; y = 0; }
-  // no dejar que la foto se salga del borde
-  var mx = Math.max(0, (img.offsetWidth * visor.s - lienzo.clientWidth) / 2), my = Math.max(0, (img.offsetHeight * visor.s - lienzo.clientHeight) / 2);
-  visor.x = Math.max(-mx, Math.min(mx, x)); visor.y = Math.max(-my, Math.min(my, y));
-  img.classList.toggle("animar", !!animar);
-  img.style.transform = "translate(" + visor.x + "px," + visor.y + "px) scale(" + visor.s + ")";
-  lienzo.classList.toggle("ampliado", visor.s > 1);
-}
-// acercar manteniendo fijo el punto (cx, cy) medido desde el centro del lienzo
-function zoomEn(escala, cx, cy, animar) {
-  escala = Math.max(1, Math.min(ZOOM_MAX, escala));
-  var f = escala / visor.s;
-  fijarZoom(escala, cx - (cx - visor.x) * f, cy - (cy - visor.y) * f, animar);
-}
-function puntoCentro(e) {
-  var r = document.getElementById("visorLienzo").getBoundingClientRect();
-  return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 };
+function quitarZoom() {
+  document.querySelectorAll("#fpGaleria .con-zoom").forEach(function (x) { x.classList.remove("con-zoom"); });
+  var gal = document.getElementById("fpGaleria"); if (gal) gal.classList.remove("con-zoom");
+  zoomTactil = null;
 }
 (function () {
-  var lienzo = document.getElementById("visorLienzo");
-  if (!lienzo) return;
-  lienzo.addEventListener("pointerdown", function (e) {
-    if (lienzo.setPointerCapture) try { lienzo.setPointerCapture(e.pointerId); } catch (err) {}
-    visor.punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
-    var ids = Object.keys(visor.punteros);
-    if (ids.length === 2) {
-      var a = visor.punteros[ids[0]], b = visor.punteros[ids[1]];
-      visor.pinza = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: visor.s };
-      visor.arrastre = null;
-    } else if (ids.length === 1) {
-      visor.arrastre = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, tx: visor.x, ty: visor.y, t: Date.now(), tipo: e.pointerType };
-    }
+  var gal = document.getElementById("fpGaleria");
+  if (!gal) return;
+  var conMouse = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // computadora: zoom al pasar el mouse
+  gal.addEventListener("mousemove", function (e) {
+    if (!conMouse) return;
+    var slide = e.target.closest(".fp-slide");
+    if (!slide) return;
+    if (!slide.classList.contains("con-zoom")) activarZoom(slide, e.clientX, e.clientY);
+    else moverZoom(slide, e.clientX, e.clientY);
   });
-  lienzo.addEventListener("pointermove", function (e) {
-    if (!visor.punteros[e.pointerId]) return;
-    visor.punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
-    var ids = Object.keys(visor.punteros);
-    if (ids.length === 2 && visor.pinza) {
-      var a = visor.punteros[ids[0]], b = visor.punteros[ids[1]];
-      var c = puntoCentro({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
-      zoomEn(visor.pinza.s * Math.hypot(a.x - b.x, a.y - b.y) / visor.pinza.d, c.x, c.y, false);
-    } else if (visor.arrastre) {
-      var d = visor.arrastre;
-      d.x = e.clientX; d.y = e.clientY;
-      if (visor.s > 1) fijarZoom(visor.s, d.tx + d.x - d.x0, d.ty + d.y - d.y0, false);
-      else document.getElementById("visorImg").style.transform = "translate(" + (d.x - d.x0) * 0.6 + "px," + Math.max(0, d.y - d.y0) * 0.6 + "px)";
-    }
-  });
-  function soltar(e) {
-    if (!visor.punteros[e.pointerId]) return;
-    delete visor.punteros[e.pointerId];
-    if (Object.keys(visor.punteros).length) { visor.arrastre = null; return; }
-    if (visor.pinza) { visor.pinza = null; return; }
-    var d = visor.arrastre; visor.arrastre = null;
-    if (!d) return;
-    var dx = d.x - d.x0, dy = d.y - d.y0, quieto = Math.abs(dx) < 10 && Math.abs(dy) < 10;
-    if (quieto) {
-      var c = puntoCentro(e), ahora = Date.now();
-      if (d.tipo === "mouse" || ahora - visor.ultimoToque < 320) {
-        // clic (computadora) o doble toque (celular): acercar ahí o volver a tamaño normal
-        visor.ultimoToque = 0;
-        if (visor.s > 1) fijarZoom(1, 0, 0, true); else zoomEn(ZOOM_TOQUE, c.x, c.y, true);
-      } else visor.ultimoToque = ahora;
-      return;
-    }
-    if (visor.s > 1) return;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) && visor.lista.length > 1) { visor.i += dx < 0 ? 1 : -1; mostrarFotoVisor(); }
-    else if (dy > 90 && dy > Math.abs(dx)) cerrarVisor();
-    else fijarZoom(1, 0, 0, true);
-  }
-  lienzo.addEventListener("pointerup", soltar);
-  lienzo.addEventListener("pointercancel", soltar);
-  lienzo.addEventListener("wheel", function (e) {
-    e.preventDefault();
-    var c = puntoCentro(e);
-    zoomEn(visor.s * (e.deltaY < 0 ? 1.25 : 0.8), c.x, c.y, true);
+  gal.addEventListener("mouseleave", function () { if (conMouse) quitarZoom(); });
+  // celular: tocar para ampliar / volver; arrastrar para recorrer
+  var inicio = null;
+  gal.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0];
+    inicio = { x: t.clientX, y: t.clientY, movio: false };
+  }, { passive: true });
+  gal.addEventListener("touchmove", function (e) {
+    if (!inicio || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    if (Math.abs(t.clientX - inicio.x) > 8 || Math.abs(t.clientY - inicio.y) > 8) inicio.movio = true;
+    if (zoomTactil) { e.preventDefault(); moverZoom(zoomTactil, t.clientX, t.clientY); }
   }, { passive: false });
-  window.addEventListener("resize", function () { if (!document.getElementById("visor").hidden) fijarZoom(visor.s, visor.x, visor.y, false); });
+  gal.addEventListener("touchend", function (e) {
+    if (!inicio) return;
+    var fueToque = !inicio.movio, punto = inicio; inicio = null;
+    if (!fueToque) return;
+    e.preventDefault();   // evita el clic fantasma
+    var slide = e.target.closest(".fp-slide");
+    if (zoomTactil) quitarZoom();
+    else if (slide) { zoomTactil = slide; activarZoom(slide, punto.x, punto.y); }
+  }, { passive: false });
+  gal.addEventListener("scroll", function () { if (!zoomTactil && !conMouse) quitarZoom(); }, { passive: true });
 })();
 
 function pintarRelacionados(it) {
@@ -399,7 +347,7 @@ function pintarFicha() {
 function cerrarProducto() {
   var modal = document.getElementById("fichaProducto");
   if (!modal || modal.hidden) return false;
-  var vz = document.getElementById("visor"); if (vz && !vz.hidden) { vz.classList.remove("abierto"); vz.hidden = true; }
+  quitarZoom();
   modal.classList.remove("abierta"); document.getElementById("fichaProductoFondo").classList.remove("abierto");
   if (!document.getElementById("pedido").classList.contains("abierto")) document.documentElement.classList.remove("carrito-abierto");
   setTimeout(function () { if (!modal.classList.contains("abierta")) { modal.hidden = true; document.getElementById("fichaProductoFondo").hidden = true; } }, 250);
@@ -627,13 +575,6 @@ document.addEventListener("click", function (e) {
 
   // ficha de producto
   if (e.target.closest("#fpCerrar, #fichaProductoFondo")) { cerrarProducto(); return; }
-  if (e.target.closest("#visorCerrar")) { cerrarVisor(); return; }
-  if (e.target.closest("#visorAnt")) { visor.i--; mostrarFotoVisor(); return; }
-  if (e.target.closest("#visorSig")) { visor.i++; mostrarFotoVisor(); return; }
-  if (e.target.closest("#visor")) return;
-  var fotoGal = e.target.closest("#fpGaleria img");
-  if (fotoGal) { abrirVisor(Array.prototype.indexOf.call(fotoGal.parentNode.children, fotoGal)); return; }
-  if (e.target.closest(".fp-lupa")) { abrirVisor(fotoActual()); return; }
   if (e.target.closest("#fpAnterior")) { irAFoto(fotoActual() - 1); return; }
   if (e.target.closest("#fpSiguiente")) { irAFoto(fotoActual() + 1); return; }
   var punto = e.target.closest("#fpPuntos [data-foto]");
@@ -668,13 +609,7 @@ document.addEventListener("click", function (e) {
   else cambiar(b.getAttribute("data-restar"), -1);
 });
 document.addEventListener("keydown", function (e) {
-  if (!document.getElementById("visor").hidden) {
-    if (e.key === "Escape") cerrarVisor();
-    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { visor.i += e.key === "ArrowRight" ? 1 : -1; mostrarFotoVisor(); }
-    else if (e.key === "+" || e.key === "=") zoomEn(visor.s * 1.25, 0, 0, true);
-    else if (e.key === "-") zoomEn(visor.s * 0.8, 0, 0, true);
-    return;
-  }
+  if (e.key === "Escape" && document.querySelector("#fpGaleria.con-zoom")) { quitarZoom(); return; }
   if (e.key === "Escape" && !cerrarProducto()) cerrarCarrito();
   if (fichaId && (e.key === "ArrowLeft" || e.key === "ArrowRight") && document.getElementById("fpGaleria").children.length > 1 && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)) {
     irAFoto(fotoActual() + (e.key === "ArrowRight" ? 1 : -1));
