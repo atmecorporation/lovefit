@@ -1560,3 +1560,11 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .ficha-producto-cerrar:hover,.ficha-producto-cerrar:focus{background:#08090bb3;border-color:#ffffff2e;color:var(--tiza);outline:none}
   .carrito-cerrar:hover,.carrito-cerrar:focus{background:transparent;border-color:#ffffff2e;color:var(--tiza);outline:none}
 }
+
+/* Foto de la ficha en celular: completa, sin recortes, hasta media pantalla de alto */
+@media(max-width:760px){
+  .fp-foto{background:#0e0f12}
+  .fp-galeria{height:auto}
+  .fp-slide{height:min(100vw,52vh);height:min(100vw,52dvh);background:#0e0f12}
+  .fp-foto .fp-slide img{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important}
+}
