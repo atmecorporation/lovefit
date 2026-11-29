@@ -1837,3 +1837,10 @@ body .proceso li span{max-width:30ch;margin:0 auto;color:#b8bcc4!important;font-
   body .proceso::before{left:24px;top:28px;bottom:28px}
   body .proceso li img{width:88px!important;height:88px!important}
 }
+
+/* Pesa de la barra inferior: sin agarre al centro; la barra crece con los discos */
+.haltera{--n:0}
+.haltera::after{display:none!important}
+.haltera::before{left:calc(50% - min(28px + var(--n) * 12px, 50%))!important;right:calc(50% - min(28px + var(--n) * 12px, 50%))!important;transition:left .35s cubic-bezier(.22,.61,.36,1),right .35s cubic-bezier(.22,.61,.36,1)}
+.lado.izq{right:calc(50% + 6px)!important}
+.lado.der{left:calc(50% + 6px)!important}

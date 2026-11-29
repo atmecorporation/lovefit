@@ -519,6 +519,9 @@ function pintar() {
     return '<i class="placa" style="height:' + h + 'px;--c:' + it.grupo.hex + '"></i>';
   }).join("");
   document.getElementById("ladoIzq").innerHTML = html;
+  // la barra se alarga según la cantidad de discos (máximo 12 por lado)
+  var haltera = document.querySelector(".haltera");
+  if (haltera) haltera.style.setProperty("--n", Math.min(12, placas.length));
   document.getElementById("ladoDer").innerHTML = html;
 }
 
