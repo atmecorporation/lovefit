@@ -233,24 +233,20 @@ function agregarDesdeFicha(comprar) {
 }
 
 var avisoTimer;
-var barraTimer;
+
 function mostrarAviso(it, v) {
   var aviso = document.getElementById("carritoAviso");
   if (!aviso || document.getElementById("pedido").classList.contains("abierto")) return;
   var cuenta = document.getElementById("headerCartCount");
   if (cuenta) { cuenta.classList.remove("salto"); void cuenta.offsetWidth; cuenta.classList.add("salto"); }
   var nombre = esc(it.n) + (v ? " · " + esc(v) : "");
-  // si la barra de abajo ya se ve, la confirmación va dentro de ella (un solo "Ver carrito")
-  var barra = document.querySelector(".barra-fija"), texto = document.getElementById("barraTexto");
-  if (barra && texto && barra.classList.contains("is-visible")) {
-    ocultarAviso();
-    texto.innerHTML = '<span class="barra-ok">✓ Agregado</span> · ' + nombre;
-    barra.classList.remove("barra-agregado"); void barra.offsetWidth; barra.classList.add("barra-agregado");
-    clearTimeout(barraTimer);
-    barraTimer = setTimeout(function () { barra.classList.remove("barra-agregado"); pintar(); }, 2200);
-    return;
-  }
-  aviso.innerHTML = '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + nombre + '</span><a href="#pedido">Ver carrito</a>';
+  // si la barra de abajo ya se ve (con su "Ver carrito"), la notificación lleva un ✓ en vez de otro botón;
+  // igual se puede tocar entera para abrir el carrito
+  var barra = document.querySelector(".barra-fija"), conBarra = !!(barra && barra.classList.contains("is-visible"));
+  aviso.innerHTML = '<a class="carrito-aviso-enlace" href="#pedido" aria-label="Agregado al carrito: ' + nombre + '. Ver carrito">' +
+    '<img src="' + foto(it) + '" alt=""><span><b>Agregado al carrito</b>' + nombre + '</span>' +
+    (conBarra ? '<i class="carrito-aviso-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>' : '<em>Ver carrito</em>') + '</a>';
+  aviso.classList.toggle("con-barra", conBarra);
   aviso.classList.add("visible");
   clearTimeout(avisoTimer); avisoTimer = setTimeout(ocultarAviso, 3000);
 }

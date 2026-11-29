@@ -1433,10 +1433,12 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .cabecera .header-cart b{right:-2px!important;top:-2px!important}
 }
 
-/* Confirmación "Agregado" dentro de la barra de abajo (sin cartel flotante encima) */
-.barra-ok{color:var(--lime);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.barra-fija.barra-agregado .barra-info{animation:barraAgregado .5s ease}
-.barra-fija.barra-agregado #waBarra{box-shadow:0 0 0 3px #d7f44a55,0 8px 22px #d7f44a33!important}
-.barra-texto{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-@keyframes barraAgregado{0%{transform:translateY(0)}35%{transform:translateY(-3px)}100%{transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.barra-fija.barra-agregado .barra-info{animation:none}}
+/* Notificación "Agregado al carrito": toda la tarjeta abre el carrito; con la barra visible lleva un ✓ en vez de otro botón */
+.carrito-aviso{padding:0!important}
+.carrito-aviso-enlace{display:flex;align-items:center;gap:12px;width:100%;padding:10px;color:inherit;text-decoration:none;border-radius:12px}
+.carrito-aviso-enlace em{flex:none;padding:11px 14px;border-radius:8px;background:var(--ink);color:var(--lime);font:700 14px/1 var(--cond);font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+.carrito-aviso-ok{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:4px;border-radius:50%;background:var(--verde);color:#fff;animation:avisoOk .35s ease .1s both}
+.carrito-aviso-ok svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes avisoOk{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.carrito-aviso-ok{animation:none}}
+.carrito-aviso .carrito-aviso-enlace{flex:1;min-width:0;background:none;color:var(--ink);padding:10px;font:inherit;letter-spacing:0;text-transform:none}
