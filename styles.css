@@ -1777,3 +1777,8 @@ body .referencia-card:hover::after,body .referencia-card:focus-visible::after{tr
 @media(min-width:861px){body .referencia-card,body .referencia-card--instagram{aspect-ratio:1/1.08}}
 /* encuadre de la foto de cada tarjeta (por defecto centrada) */
 body .referencia-card,body .referencia-card--instagram{background-position:var(--pos,center)!important}
+
+/* "Pedidos reales. Actitud real." con el mismo tamaño que los demás títulos de sección */
+body .referencias .referencias-cabeza h2{font-size:clamp(40px,4.2vw,64px)!important;line-height:.95!important;letter-spacing:-.02em!important}
+body .referencias .referencias-cabeza{margin-bottom:clamp(28px,3vw,40px)!important}
+@media(max-width:700px){body .referencias .referencias-cabeza h2{font-size:clamp(36px,10.5vw,46px)!important}}
