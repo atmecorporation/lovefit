@@ -1545,3 +1545,18 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
 .fp-puntos[hidden]~.fp-lupa{bottom:12px}
 @media(max-width:760px){.fp-lupa{bottom:12px;right:10px;height:30px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.fp-slide img{transition:none}}
+
+/* Ficha en celular: nada puede ensanchar la ficha más que la pantalla */
+.ficha-producto{max-width:100vw}
+.fp-info,.fp-compra,.fp-relacionados,.fp-rel-lista,.fp-variantes,.fp-foto,.fp-galeria{min-width:0;max-width:100%}
+@media(max-width:760px){
+  .ficha-producto{grid-template-columns:minmax(0,1fr)!important;overflow-x:hidden}
+  .fp-cantidad{flex-wrap:wrap;row-gap:8px}
+}
+/* el aro de foco solo con teclado, nunca al tocar */
+.ficha-producto-cerrar:focus:not(:focus-visible){background:#08090bb3;border-color:#ffffff2e;color:var(--tiza);outline:none}
+.carrito-cerrar:focus:not(:focus-visible){background:transparent;border-color:#ffffff2e;color:var(--tiza);outline:none}
+@media(hover:none){
+  .ficha-producto-cerrar:hover,.ficha-producto-cerrar:focus{background:#08090bb3;border-color:#ffffff2e;color:var(--tiza);outline:none}
+  .carrito-cerrar:hover,.carrito-cerrar:focus{background:transparent;border-color:#ffffff2e;color:var(--tiza);outline:none}
+}

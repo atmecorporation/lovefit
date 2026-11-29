@@ -163,6 +163,10 @@ function registrarPedido() {
   try { fetch("/api/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: datos, keepalive: true }); } catch (e) {}
 }
 
+// En pantallas táctiles no se mueve el foco al abrir/cerrar paneles (se vería un aro sobre los botones);
+// con teclado sí, para poder navegar.
+function esTactil() { return !!(window.matchMedia && matchMedia("(hover: none), (pointer: coarse)").matches); }
+
 // ---------- carrito lateral ----------
 var ultimoFoco = null;
 function abrirCarrito() {
@@ -174,7 +178,7 @@ function abrirCarrito() {
   requestAnimationFrame(function () { fondo.classList.add("abierto"); panel.classList.add("abierto"); });
   panel.setAttribute("aria-hidden", "false");
   document.documentElement.classList.add("carrito-abierto");
-  setTimeout(function () { var x = document.getElementById("cerrarCarrito"); if (x) x.focus(); }, 60);
+  if (!esTactil()) setTimeout(function () { var x = document.getElementById("cerrarCarrito"); if (x) x.focus(); }, 60);
 }
 function cerrarCarrito() {
   var panel = document.getElementById("pedido"), fondo = document.getElementById("carritoFondo");
@@ -183,7 +187,7 @@ function cerrarCarrito() {
   panel.setAttribute("aria-hidden", "true");
   document.documentElement.classList.remove("carrito-abierto");
   setTimeout(function () { if (!panel.classList.contains("abierto")) fondo.hidden = true; }, 300);
-  if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+  if (ultimoFoco && ultimoFoco.focus && !esTactil()) ultimoFoco.focus();
 }
 
 // ---------- ficha de producto (se abre al tocar un producto) ----------
@@ -219,7 +223,7 @@ function abrirProducto(id) {
   modal.hidden = false;
   requestAnimationFrame(function () { modal.classList.add("abierta"); document.getElementById("fichaProductoFondo").classList.add("abierto"); });
   document.documentElement.classList.add("carrito-abierto");
-  setTimeout(function () { var x = document.getElementById("fpCerrar"); if (x) x.focus(); }, 60);
+  if (!esTactil()) setTimeout(function () { var x = document.getElementById("fpCerrar"); if (x) x.focus(); }, 60);
 }
 function pintarGaleria(it) {
   var lista = fotosDe(it), gal = document.getElementById("fpGaleria"), puntos = document.getElementById("fpPuntos");
@@ -352,7 +356,7 @@ function cerrarProducto() {
   if (!document.getElementById("pedido").classList.contains("abierto")) document.documentElement.classList.remove("carrito-abierto");
   setTimeout(function () { if (!modal.classList.contains("abierta")) { modal.hidden = true; document.getElementById("fichaProductoFondo").hidden = true; } }, 250);
   fichaId = null;
-  if (fichaFoco && fichaFoco.focus) fichaFoco.focus();
+  if (fichaFoco && fichaFoco.focus && !esTactil()) fichaFoco.focus();
   return true;
 }
 function agregarDesdeFicha(comprar) {
