@@ -1457,3 +1457,11 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .beneficio b{font-size:13px;letter-spacing:.05em}
   .beneficio small{font-size:12px;margin-top:2px}
 }
+
+/* Invitación a bajar: texto pequeño con flecha que rebota */
+.invita-bajar{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:#b9bdc4;text-decoration:none;font:700 12px/1 var(--cond);letter-spacing:.2em;text-transform:uppercase;transition:color .2s}
+.invita-bajar:hover,.invita-bajar:focus-visible{color:var(--lime)}
+.invita-bajar svg{width:18px;height:18px;fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:invitaBajar 1.6s ease-in-out infinite}
+@keyframes invitaBajar{0%,100%{transform:translateY(-2px);opacity:.6}50%{transform:translateY(4px);opacity:1}}
+@media(max-width:700px){.invita-bajar{display:flex;justify-content:center;margin:18px auto 0;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.invita-bajar svg{animation:none}}
