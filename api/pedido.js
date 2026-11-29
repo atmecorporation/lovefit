@@ -43,9 +43,17 @@ module.exports = async function handler(req, res) {
     }
     if (!items.length) return responder(res, 400, { error: "Sin productos válidos." });
 
+    // datos de entrega y pago que escribió el cliente (texto corto, sin formato)
+    const c = body.cliente && typeof body.cliente === "object" ? body.cliente : {};
+    const texto = (v, max) => String(typeof v === "string" ? v : "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+    const cliente = {
+      nombre: texto(c.nombre, 60), lugar: texto(c.lugar, 60), direccion: texto(c.direccion, 120),
+      pago: ["Yape", "Plin", "Transferencia"].includes(c.pago) ? c.pago : "", nota: texto(c.nota, 200)
+    };
+
     const fecha = new Date();
     const pedido = {
-      codigo, fecha: fecha.toISOString(), items,
+      codigo, fecha: fecha.toISOString(), cliente, items,
       total: items.reduce((s, i) => s + i.p * i.q, 0), estado: "nuevo"
     };
     await modificarMes(mesDe(fecha), (lista) => lista.some((p) => p.codigo === codigo) ? lista : lista.concat(pedido));

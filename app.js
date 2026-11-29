@@ -70,6 +70,7 @@ function montarMenu() {
   });
 }
 function foto(it) { return it.f || ("fotos/" + it.id + ".webp"); }
+function fotosDe(it) { return [foto(it)].concat(Array.isArray(it.fs) ? it.fs.filter(Boolean) : []); }
 function soles(c) { return "S/ " + (c / 100).toFixed(2); }
 
 // ---------- variantes y disponibilidad ----------
@@ -112,12 +113,50 @@ function nuevoCodigo() {
   for (var i = 0; i < 5; i++) s += letras[n[i] % letras.length];
   return s;
 }
+// ---------- datos de entrega y pago (se recuerdan en el navegador) ----------
+var CLAVE_DATOS = "lovefit-datos", PAGOS = ["Yape", "Plin", "Transferencia"];
+function leerDatos() {
+  var f = document.getElementById("datosEntrega");
+  if (!f) return {};
+  var pago = f.querySelector('input[name="pago"]:checked');
+  return {
+    nombre: f.elements.nombre.value.trim(), lugar: f.elements.lugar.value.trim(),
+    direccion: f.elements.direccion.value.trim(), pago: pago ? pago.value : "", nota: f.elements.nota.value.trim()
+  };
+}
+function cargarDatos() {
+  var f = document.getElementById("datosEntrega"), d = {};
+  if (!f) return;
+  try { d = JSON.parse(localStorage.getItem(CLAVE_DATOS) || "{}"); } catch (e) {}
+  ["nombre", "lugar", "direccion", "nota"].forEach(function (k) { if (typeof d[k] === "string") f.elements[k].value = d[k]; });
+  if (PAGOS.indexOf(d.pago) > -1) f.querySelector('input[name="pago"][value="' + d.pago + '"]').checked = true;
+}
+function guardarDatos() { try { localStorage.setItem(CLAVE_DATOS, JSON.stringify(leerDatos())); } catch (e) {} }
+// devuelve el primer campo que falta, o null si está todo
+function faltaDato(d) {
+  var f = document.getElementById("datosEntrega");
+  if (!d.nombre) return { campo: f.elements.nombre, msg: "Escribe tu nombre." };
+  if (!d.lugar) return { campo: f.elements.lugar, msg: "Indica tu distrito o ciudad para el envío." };
+  if (!d.pago) return { campo: f.querySelector('input[name="pago"]'), msg: "Elige cómo pagarás." };
+  return null;
+}
+function marcarFalta(falta) {
+  var err = document.getElementById("deError");
+  document.querySelectorAll("#datosEntrega .falta").forEach(function (x) { x.classList.remove("falta"); });
+  if (!falta) { err.hidden = true; return; }
+  err.textContent = falta.msg; err.hidden = false;
+  var caja = falta.campo.closest("fieldset") || falta.campo;
+  caja.classList.add("falta");
+  if (caja.scrollIntoView) caja.scrollIntoView({ behavior: "smooth", block: "center" });
+  try { falta.campo.focus({ preventScroll: true }); } catch (e) { falta.campo.focus(); }
+}
+
 var codigoPedido = nuevoCodigo(), firmaEnviada = null;
 function registrarPedido() {
   var firma = JSON.stringify(carrito);
   if (!Object.keys(carrito).length || firma === firmaEnviada) return;
   firmaEnviada = firma;
-  var datos = JSON.stringify({ codigo: codigoPedido, items: Object.keys(carrito).map(function (k) { var p = separar(k); return { id: p.id, v: p.v, q: carrito[k] }; }) });
+  var datos = JSON.stringify({ codigo: codigoPedido, cliente: leerDatos(), items: Object.keys(carrito).map(function (k) { var p = separar(k); return { id: p.id, v: p.v, q: carrito[k] }; }) });
   try {
     if (navigator.sendBeacon && navigator.sendBeacon("/api/pedido", new Blob([datos], { type: "application/json" }))) return;
   } catch (e) {}
@@ -152,13 +191,16 @@ var fichaId = null, fichaCantidad = 1, fichaVariante = "", fichaFoco = null;
 function abrirProducto(id) {
   var it = indice[id], modal = document.getElementById("fichaProducto");
   if (!it || !modal) return;
-  fichaId = id; fichaCantidad = 1; fichaFoco = document.activeElement;
+  if (modal.hidden) fichaFoco = document.activeElement;   // al saltar entre relacionados se conserva el foco original
+  fichaId = id; fichaCantidad = 1;
   var vs = variantes(it);
   fichaVariante = vs.length === 1 ? vs[0] : "";
   var g = it.grupo, etiqueta = agotado(it) ? "AGOTADO" : it.a ? "OFERTA" : etiquetaGrupo(g);
   var descuento = it.a ? Math.round((1 - it.p / it.a) * 100) : 0;
-  document.getElementById("fpFoto").src = foto(it);
-  document.getElementById("fpFoto").alt = it.n;
+  pintarGaleria(it);
+  pintarRelacionados(it);
+  modal.scrollTop = 0;
+  var info = modal.querySelector(".fp-info"); if (info) info.scrollTop = 0;
   document.getElementById("fpEtiqueta").textContent = etiqueta;
   document.getElementById("fpEtiqueta").hidden = !etiqueta;
   document.getElementById("fpEtiqueta").classList.toggle("es-agotado", agotado(it));
@@ -178,6 +220,41 @@ function abrirProducto(id) {
   requestAnimationFrame(function () { modal.classList.add("abierta"); document.getElementById("fichaProductoFondo").classList.add("abierto"); });
   document.documentElement.classList.add("carrito-abierto");
   setTimeout(function () { var x = document.getElementById("fpCerrar"); if (x) x.focus(); }, 60);
+}
+function pintarGaleria(it) {
+  var lista = fotosDe(it), gal = document.getElementById("fpGaleria"), puntos = document.getElementById("fpPuntos");
+  gal.innerHTML = lista.map(function (src, i) {
+    return '<img src="' + esc(src) + '" alt="' + esc(it.n) + (lista.length > 1 ? " — foto " + (i + 1) + " de " + lista.length : "") + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async">';
+  }).join("");
+  gal.scrollLeft = 0;
+  var varias = lista.length > 1;
+  puntos.hidden = !varias;
+  document.getElementById("fpAnterior").hidden = !varias;
+  document.getElementById("fpSiguiente").hidden = !varias;
+  puntos.innerHTML = varias ? lista.map(function (_, i) { return '<button type="button" data-foto="' + i + '" aria-label="Ver foto ' + (i + 1) + '"' + (i ? "" : ' class="activo"') + '></button>'; }).join("") : "";
+}
+function fotoActual() { var gal = document.getElementById("fpGaleria"); return gal.clientWidth ? Math.round(gal.scrollLeft / gal.clientWidth) : 0; }
+function irAFoto(i) {
+  var gal = document.getElementById("fpGaleria"), n = gal.children.length;
+  if (!n) return;
+  i = (i + n) % n;
+  gal.scrollTo({ left: i * gal.clientWidth, behavior: "smooth" });
+  marcarPunto(i);
+}
+function marcarPunto(i) {
+  document.querySelectorAll("#fpPuntos [data-foto]").forEach(function (b, j) { b.classList.toggle("activo", j === i); });
+}
+function pintarRelacionados(it) {
+  var mismos = it.grupo.items.filter(function (x) { return x !== it && !agotado(x); });
+  var otros = [];
+  if (mismos.length < 4) GRUPOS.forEach(function (g) { if (g !== it.grupo) g.items.forEach(function (x) { if (!agotado(x)) otros.push(x); }); });
+  var lista = mismos.concat(otros).slice(0, 6);
+  var caja = document.getElementById("fpRelacionados");
+  caja.hidden = !lista.length;
+  document.getElementById("fpRelLista").innerHTML = lista.map(function (x) {
+    return '<button type="button" class="fp-rel" data-rel="' + x.id + '"><img src="' + esc(foto(x)) + '" alt="" loading="lazy" decoding="async"><span>' + esc(x.n) + '</span><b>' + (x.a ? '<s>' + soles(x.a) + '</s> ' : "") + soles(x.p) + '</b></button>';
+  }).join("");
+  document.getElementById("fpRelLista").scrollLeft = 0;
 }
 function pintarFicha() {
   if (!fichaId) return;
@@ -289,7 +366,12 @@ function enlaceWA() {
   else t = "Hola Love Fit Perú, quiero pedir (pedido " + codigoPedido + "):\n" + claves.map(function (k) {
     var p = separar(k), it = indice[p.id];
     return "• " + carrito[k] + " x " + it.n + (p.v ? " — " + tituloVariante(it) + ": " + p.v : "") + " (" + soles(it.p * carrito[k]) + ")";
-  }).join("\n") + "\nTotal: " + soles(total()) + (total() > REGALO_DESDE ? "\nCon mi portaproteína de regalo" : "") + "\nEnvío a: ";
+  }).join("\n") + "\nTotal: " + soles(total()) + (total() > REGALO_DESDE ? "\nCon mi portaproteína de regalo" : "");
+  if (claves.length) {
+    var d = leerDatos();
+    t += "\n\nNombre: " + (d.nombre || "") + "\nEntrega en: " + (d.lugar || "") +
+      (d.direccion ? "\nDirección: " + d.direccion : "") + "\nPago: " + (d.pago || "") + (d.nota ? "\nNota: " + d.nota : "");
+  }
   return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
 }
 
@@ -315,6 +397,8 @@ function pintar() {
   if (cuentaCarrito) cuentaCarrito.textContent = unidades ? "(" + unidades + ")" : "";
   var pie = document.querySelector(".carrito-pie");
   if (pie) pie.hidden = !claves.length;
+  var formDatos = document.getElementById("datosEntrega");
+  if (formDatos) formDatos.hidden = !claves.length;
   guardarCarrito();
   pintarFicha();
   document.getElementById("total").textContent = soles(T);
@@ -361,12 +445,12 @@ function publicarDatosGoogle() {
   var base = location.origin, n = 0, lista = [];
   GRUPOS.forEach(function (g) {
     g.items.forEach(function (it) {
-      var imagen = foto(it);
+      var imagenes = fotosDe(it).map(function (src) { return /^https?:/.test(src) ? src : base + (src.charAt(0) === "/" ? "" : "/") + src; });
       lista.push({
         "@type": "ListItem", position: ++n,
         item: {
           "@type": "Product", name: it.n, description: it.d || it.n, category: g.nombre,
-          image: /^https?:/.test(imagen) ? imagen : base + (imagen.charAt(0) === "/" ? "" : "/") + imagen,
+          image: imagenes.length > 1 ? imagenes : imagenes[0],
           brand: { "@type": "Brand", name: "Love Fit Perú" },
           offers: {
             "@type": "Offer", priceCurrency: "PEN", price: (it.p / 100).toFixed(2), url: base + "/#" + g.id,
@@ -415,13 +499,24 @@ document.addEventListener("click", function (e) {
   var enlace = e.target.closest('a[href="#pedido"]');
   if (enlace) { e.preventDefault(); abrirCarrito(); return; }
   // al pedir por WhatsApp, el pedido queda registrado en el panel
-  if (e.target.closest("#waPedido") && Object.keys(carrito).length) registrarPedido();
+  if (e.target.closest("#waPedido") && Object.keys(carrito).length) {
+    var falta = faltaDato(leerDatos());
+    if (falta) { e.preventDefault(); marcarFalta(falta); return; }
+    marcarFalta(null);
+    registrarPedido();
+  }
   // los enlaces internos dentro del carrito (p. ej. "Ver catálogo") lo cierran
   if (e.target.closest('#pedido a[href^="#"]')) cerrarCarrito();
   if (e.target.closest("#cerrarCarrito, #carritoFondo")) { cerrarCarrito(); return; }
 
   // ficha de producto
   if (e.target.closest("#fpCerrar, #fichaProductoFondo")) { cerrarProducto(); return; }
+  if (e.target.closest("#fpAnterior")) { irAFoto(fotoActual() - 1); return; }
+  if (e.target.closest("#fpSiguiente")) { irAFoto(fotoActual() + 1); return; }
+  var punto = e.target.closest("#fpPuntos [data-foto]");
+  if (punto) { irAFoto(+punto.getAttribute("data-foto")); return; }
+  var rel = e.target.closest("[data-rel]");
+  if (rel) { abrirProducto(rel.getAttribute("data-rel")); return; }
   var opcion = e.target.closest("#fpVariantes [data-variante]");
   if (opcion) { fichaVariante = opcion.getAttribute("data-variante"); pintarFicha(); return; }
   if (e.target.closest("#fpMenos")) { fichaCantidad = Math.max(1, fichaCantidad - 1); pintarFicha(); return; }
@@ -447,11 +542,33 @@ document.addEventListener("click", function (e) {
   }
   else cambiar(b.getAttribute("data-restar"), -1);
 });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !cerrarProducto()) cerrarCarrito(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !cerrarProducto()) cerrarCarrito();
+  if (fichaId && (e.key === "ArrowLeft" || e.key === "ArrowRight") && document.getElementById("fpGaleria").children.length > 1 && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)) {
+    irAFoto(fotoActual() + (e.key === "ArrowRight" ? 1 : -1));
+  }
+});
+(function () {
+  var f = document.getElementById("datosEntrega");
+  if (!f) return;
+  function alCambiar(e) {
+    guardarDatos();
+    var wa = document.getElementById("waPedido");
+    if (wa && Object.keys(carrito).length) wa.href = enlaceWA();
+    var campo = e.target.closest("fieldset") || e.target;
+    if (campo.classList.contains("falta")) { campo.classList.remove("falta"); document.getElementById("deError").hidden = true; }
+  }
+  f.addEventListener("input", alCambiar);
+  f.addEventListener("change", alCambiar);
+  f.addEventListener("submit", function (e) { e.preventDefault(); });
+  var gal = document.getElementById("fpGaleria"), t;
+  if (gal) gal.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(function () { marcarPunto(fotoActual()); }, 60); }, { passive: true });
+})();
 
 function iniciar() {
   prepararDatos();
   recuperarCarrito();
+  cargarDatos();
   montarMenu();
   montar();
   activarBusqueda();

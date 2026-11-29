@@ -230,6 +230,23 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .p-agotado{background:var(--po-bg);color:var(--rojo)}
 .p-ultimas{background:var(--pe-bg);color:var(--pe-tx)}
 
+/* ---------- más fotos ---------- */
+.galeria-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.foto-extra{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--linea);background:var(--suave);aspect-ratio:1/1}
+.foto-extra img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-extra .acciones-foto{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:4px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.foto-extra button{width:28px;height:28px;border-radius:7px;border:0;background:rgba(255,255,255,.92);color:#111;cursor:pointer;font-weight:700;display:grid;place-items:center;padding:0}
+.foto-extra button:disabled{opacity:.35;cursor:default}
+.foto-extra button.quitar{background:var(--rojo);color:#fff}
+.foto-extra.nueva::after{content:"Nueva";position:absolute;top:5px;left:5px;background:var(--lima);color:var(--ink);font:700 10px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:5px}
+.agregar-fotos{display:grid;place-items:center;gap:4px;aspect-ratio:1/1;border:2px dashed var(--linea2);border-radius:10px;cursor:pointer;color:var(--sub);text-align:center;font:700 12px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;margin:0;padding:6px}
+.agregar-fotos:hover{border-color:var(--txt);color:var(--txt)}
+.agregar-fotos input{display:none}
+.cliente{margin-top:6px;font-size:13px;line-height:1.4;color:var(--sub)}
+.cliente b{color:var(--txt)}
+.cliente .pago{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:20px;background:var(--suave);border:1px solid var(--linea);font:700 11px/1.5 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+.cliente em{display:block;font-style:normal}
+
 /* ---------- pedidos ---------- */
 .vista-pedidos{max-width:1440px;margin:0 auto;padding:22px 26px 130px}
 .ped-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;background:var(--panel);border:1px solid var(--linea);border-left:8px solid var(--lima);border-radius:var(--r);padding:16px 18px}
@@ -241,7 +258,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ped-filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .ped-filtros button{border:1px solid var(--linea2);background:var(--panel);border-radius:20px;padding:7px 13px;cursor:pointer;font:700 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
 .ped-filtros button.activo{background:var(--fuerte);border-color:var(--fuerte);color:var(--fuerte-txt)}
-.pedido-fila{display:grid;grid-template-columns:130px minmax(0,1fr) 110px 170px;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
+.pedido-fila{display:grid;grid-template-columns:200px minmax(0,1fr) 110px 170px;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
 .pedido-fila:last-child{border-bottom:0}
 .pedido-fila .cod{font:700 16px/1.1 var(--cond);letter-spacing:.06em}
 .pedido-fila .cod small{display:block;color:var(--sub);font:500 13px/1.3 Barlow,sans-serif;letter-spacing:0;margin-top:3px}
@@ -491,7 +508,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   var MAX_FOTO = 1000;
   var PALETA = ["#ef382f", "#e23b34", "#f4c52b", "#d7f44a", "#2fa35f", "#2f6fe0", "#7c4dff", "#ec5fa8", "#f08a24", "#08090b"];
 
-  var sesion = "", grupos = [], original = "", origMapa = {}, fotosPendientes = {}, nuevos = {}, catsNuevas = {};
+  var sesion = "", grupos = [], original = "", origMapa = {}, fotosPendientes = {}, extrasPendientes = {}, nuevos = {}, catsNuevas = {};
+  var MAX_EXTRAS = 6, contadorExtra = 0;
   var filtroGrupo = -1;          // -1 = todas las categorías
   var editando = null;           // { tipo: "producto", id } | { tipo: "categoria", gid }
   var $ = function (id) { return document.getElementById(id); };
@@ -588,12 +606,12 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     }).then(function () {
       grupos = JSON.parse(JSON.stringify(window.LOVEFIT_GRUPOS));
       fijarOriginal();
-      fotosPendientes = {}; nuevos = {}; catsNuevas = {};
+      fotosPendientes = {}; extrasPendientes = {}; nuevos = {}; catsNuevas = {};
       pintarTodo();
     });
   }
 
-  function hayCambios() { return JSON.stringify(grupos) !== original || Object.keys(fotosPendientes).length > 0; }
+  function hayCambios() { return JSON.stringify(grupos) !== original || Object.keys(fotosPendientes).length > 0 || Object.keys(extrasPendientes).length > 0; }
   function cambiado(it, g) { return !nuevos[it.id] && (origMapa[it.id] !== JSON.stringify(it) + "|" + g.id || !!fotosPendientes[it.id]); }
 
   window.addEventListener("beforeunload", function (e) { if (hayCambios()) { e.preventDefault(); e.returnValue = ""; } });
@@ -627,6 +645,12 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   var SIN_FOTO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#b5b0a3" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>');
 
   function hacerSlug(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function rutaExtra(src) {
+    if (/^pendiente:/.test(src)) { var p = extrasPendientes[src.slice(10)]; return p ? p.preview : SIN_FOTO; }
+    return /^(https?:|\/|data:)/.test(src) ? src : "../" + src;
+  }
+  function soltarExtras(lista) { (lista || []).forEach(function (src) { if (/^pendiente:/.test(src)) delete extrasPendientes[src.slice(10)]; }); }
+
   function slug(t, propio) {
     var base = hacerSlug(t) || "producto", id = base, n = 2;
     while (buscar(id).it && id !== propio) id = base + "-" + n++;
@@ -712,6 +736,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       var it = x.it, g = x.g, p = [];
       p.push(it.oculto ? '<span class="pildora p-oculto">Oculto</span>' : '<span class="pildora p-visible">Visible</span>');
       if (it.a) p.push('<span class="pildora p-oferta">Oferta</span>');
+      if (it.fs && it.fs.length) p.push('<span class="pildora p-neutro">' + (it.fs.length + 1) + ' fotos</span>');
       if (it.e === "agotado") p.push('<span class="pildora p-agotado">Agotado</span>');
       if (it.e === "ultimas") p.push('<span class="pildora p-ultimas">Últimas</span>');
       if (it.v && it.v.length) p.push('<span class="pildora p-neutro">' + it.v.length + ' ' + esc(plural((it.vt || "opción").toLowerCase(), it.v.length)) + '</span>');
@@ -738,7 +763,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   });
 
   function actualizarEstado() {
-    var c = hayCambios(), nf = Object.keys(fotosPendientes).length, editados = 0;
+    var c = hayCambios(), nf = Object.keys(fotosPendientes).length + Object.keys(extrasPendientes).length, editados = 0;
     grupos.forEach(function (g) { g.items.forEach(function (it) { if (nuevos[it.id] || cambiado(it, g)) editados++; }); });
     var borrados = Object.keys(origMapa).filter(function (id) { return !buscar(id).it; }).length;
     var catsAntes = JSON.stringify(JSON.parse(original).map(function (g) { var x = Object.assign({}, g); delete x.items; return x; }));
@@ -768,7 +793,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     if (editando && editando.tipo === "producto") {
       var r = buscar(editando.id);
       // un producto nuevo que se dejó sin nombre se descarta
-      if (r.it && nuevos[r.it.id] && !(r.it.n || "").trim()) { r.g.items.splice(r.i, 1); delete nuevos[r.it.id]; delete fotosPendientes[r.it.id]; }
+      if (r.it && nuevos[r.it.id] && !(r.it.n || "").trim()) { r.g.items.splice(r.i, 1); delete nuevos[r.it.id]; delete fotosPendientes[r.it.id]; soltarExtras(r.it.fs); }
     }
     if (editando && editando.tipo === "categoria") {
       var gi = indiceCat(editando.gid);
@@ -805,6 +830,16 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         '<label class="btn" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5"/></svg>' + (fotosPendientes[it.id] ? "Cambiar otra vez" : "Subir foto") +
         '<input type="file" accept="image/*" id="fichaArchivo"></label></div>' +
       '</div></div>' +
+      '<div class="tarjeta"><div><span class="etiqueta">Más fotos (galería)</span><div class="ayuda-campo" style="margin:0 0 10px">Hasta ' + MAX_EXTRAS + ' fotos extra. En la tienda se ven deslizando en la ficha del producto, después de la foto principal.</div></div>' +
+        '<div class="galeria-admin">' + (it.fs || []).map(function (src, i, lista) {
+          var pend = /^pendiente:/.test(src);
+          return '<div class="foto-extra' + (pend ? " nueva" : "") + '"><img src="' + esc(rutaExtra(src)) + '" alt="Foto ' + (i + 2) + '" onerror="this.onerror=null;this.src=\'' + SIN_FOTO + '\'">' +
+            '<div class="acciones-foto"><span style="display:flex;gap:4px"><button type="button" data-mover-foto="' + i + '" data-dir="-1" aria-label="Mover antes"' + (i === 0 ? " disabled" : "") + '>‹</button>' +
+            '<button type="button" data-mover-foto="' + i + '" data-dir="1" aria-label="Mover después"' + (i === lista.length - 1 ? " disabled" : "") + '>›</button></span>' +
+            '<button type="button" class="quitar" data-quitar-foto="' + i + '" aria-label="Quitar foto">×</button></div></div>';
+        }).join("") +
+        ((it.fs || []).length < MAX_EXTRAS ? '<label class="agregar-fotos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar fotos<input type="file" accept="image/*" multiple id="fichaExtras"></label>' : "") +
+        '</div></div>' +
       '<div class="tarjeta">' +
         '<div><label for="fNombre">Nombre</label><input id="fNombre" data-campo="n" value="' + esc(it.n) + '" placeholder="Ej. Oso Mamado"></div>' +
         '<div><label for="fDesc">Descripción</label><textarea id="fDesc" data-campo="d" rows="3" placeholder="Medidas, colores, detalles...">' + esc(it.d) + '</textarea></div>' +
@@ -981,6 +1016,15 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       var destino = grupos[indiceCat(el.value)];
       r.g.items.splice(r.i, 1); destino.items.push(r.it);
       pintarFichaProducto(); pintarTodo();
+    } else if (el.id === "fichaExtras" && el.files.length) {
+      var libres = MAX_EXTRAS - (r.it.fs || []).length;
+      var archivos = Array.prototype.slice.call(el.files, 0, Math.max(0, libres));
+      if (el.files.length > libres) toast("Solo se agregaron " + libres + " (máximo " + MAX_EXTRAS + " fotos extra).", "mal");
+      Promise.all(archivos.map(procesarFoto)).then(function (lista) {
+        var it = buscar(editando.id).it;
+        it.fs = (it.fs || []).concat(lista.map(function (f) { var k = "x" + (++contadorExtra); extrasPendientes[k] = f; return "pendiente:" + k; }));
+        pintarFichaProducto(); pintarLista(); actualizarEstado();
+      }).catch(function () { toast("No se pudo leer alguna imagen.", "mal"); });
     } else if (el.id === "fichaArchivo" && el.files[0]) {
       procesarFoto(el.files[0]).then(function (f) {
         fotosPendientes[r.it.id] = f;
@@ -1033,20 +1077,33 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       return;
     }
     if (b.id === "fOpcionAgregar") { agregarOpciones(r.it); return; }
+    if (b.hasAttribute("data-quitar-foto")) {
+      var quitada = r.it.fs.splice(+b.getAttribute("data-quitar-foto"), 1);
+      soltarExtras(quitada);
+      if (!r.it.fs.length) delete r.it.fs;
+      pintarFichaProducto(); pintarLista(); actualizarEstado();
+      return;
+    }
+    if (b.hasAttribute("data-mover-foto")) {
+      var i = +b.getAttribute("data-mover-foto"), j = i + (+b.getAttribute("data-dir")), lista = r.it.fs;
+      if (j >= 0 && j < lista.length) { var tmp = lista[i]; lista[i] = lista[j]; lista[j] = tmp; }
+      pintarFichaProducto(); pintarLista(); actualizarEstado();
+      return;
+    }
     if (b.id === "fSubir" || b.id === "fBajar") {
       var k = r.i + (b.id === "fSubir" ? -1 : 1);
       r.g.items.splice(r.i, 1); r.g.items.splice(k, 0, r.it);
       pintarFichaProducto(); pintarLista(); actualizarEstado();
     } else if (b.id === "fBorrar") {
       if (!confirm('¿Eliminar "' + (r.it.n || "este producto") + '"? Se quitará de la tienda al publicar.')) return;
-      r.g.items.splice(r.i, 1); delete fotosPendientes[r.it.id]; delete nuevos[r.it.id];
+      r.g.items.splice(r.i, 1); delete fotosPendientes[r.it.id]; delete nuevos[r.it.id]; soltarExtras(r.it.fs);
       editando = null; cerrarFicha();
     }
   });
 
   $("botonDescartar").addEventListener("click", function () {
     if (!confirm("¿Descartar todos los cambios sin publicar?")) return;
-    grupos = JSON.parse(original); fotosPendientes = {}; nuevos = {}; catsNuevas = {};
+    grupos = JSON.parse(original); fotosPendientes = {}; extrasPendientes = {}; nuevos = {}; catsNuevas = {};
     pintarTodo();
   });
 
@@ -1111,6 +1168,12 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     pintarPedidos();
   });
 
+  function clienteHTML(c) {
+    if (!c || !(c.nombre || c.lugar)) return "";
+    return '<div class="cliente"><b>' + esc(c.nombre || "Sin nombre") + '</b>' + (c.pago ? '<span class="pago">' + esc(c.pago) + '</span>' : "") +
+      (c.lugar ? '<em>' + esc(c.lugar) + '</em>' : "") + (c.direccion ? '<em>' + esc(c.direccion) + '</em>' : "") +
+      (c.nota ? '<em>“' + esc(c.nota) + '”</em>' : "") + '</div>';
+  }
   function pintarPedidos() {
     var vendidos = pedidos.filter(function (p) { return p.estado === "vendido"; });
     var nuevosP = pedidos.filter(function (p) { return p.estado === "nuevo" || !p.estado; });
@@ -1125,7 +1188,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     $("listaPedidos").innerHTML = lista.length ? lista.map(function (p) {
       var est = p.estado || "nuevo";
       return '<div class="pedido-fila">' +
-        '<div class="cod">' + esc(p.codigo) + '<small>' + esc(fechaLima(p.fecha)) + '</small></div>' +
+        '<div class="cod">' + esc(p.codigo) + '<small>' + esc(fechaLima(p.fecha)) + '</small>' + clienteHTML(p.cliente) + '</div>' +
         '<ul>' + p.items.map(function (i) { return '<li><b>' + i.q + '×</b> ' + esc(i.n) + (i.v ? ' <span>(' + esc(i.v) + ')</span>' : "") + '</li>'; }).join("") + '</ul>' +
         '<div class="monto">' + soles(p.total) + '</div>' +
         '<select class="estado-pedido e-' + est + '" data-codigo="' + esc(p.codigo) + '" aria-label="Estado del pedido ' + esc(p.codigo) + '">' +
@@ -1194,6 +1257,18 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         });
       });
     }, Promise.resolve()).then(function () {
+      // fotos extra pendientes, en orden
+      var tareas = [];
+      grupos.forEach(function (g) { g.items.forEach(function (it) { (it.fs || []).forEach(function (src, i) { if (/^pendiente:/.test(src)) tareas.push({ it: it, i: i, k: src.slice(10) }); }); }); });
+      return tareas.reduce(function (cadena, t) {
+        return cadena.then(function () {
+          var f = extrasPendientes[t.k];
+          return api({ accion: "foto", id: t.it.id, tipo: f.ext === "jpg" ? "image/jpeg" : "image/webp", base64: f.base64 }).then(function (r) {
+            t.it.fs[t.i] = r.url; delete extrasPendientes[t.k];
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
       return api({ accion: "guardar", grupos: grupos });
     }).then(function () {
       fijarOriginal(); nuevos = {}; catsNuevas = {};

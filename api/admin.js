@@ -28,6 +28,10 @@ function validarGrupos(grupos) {
       if (typeof it.n !== "string" || !it.n.trim()) return "Hay un producto sin nombre.";
       if (!Number.isInteger(it.p) || it.p <= 0) return `"${it.n}" no tiene precio válido.`;
       if (it.e != null && !["", "ultimas", "agotado"].includes(it.e)) return `Disponibilidad inválida en "${it.n}".`;
+      // las fotos se insertan en la tienda: solo rutas propias (fotos del repo o subidas desde el panel)
+      const fotoOk = (f) => typeof f === "string" && (/^fotos\/[A-Za-z0-9._-]+$/.test(f) || /^\/api\/foto\?p=fotos%2F[A-Za-z0-9._%-]+$/.test(f));
+      if (it.f != null && !fotoOk(it.f)) return `Foto inválida en "${it.n}".`;
+      if (it.fs != null && (!Array.isArray(it.fs) || it.fs.length > 8 || !it.fs.every(fotoOk))) return `Fotos extra inválidas en "${it.n}".`;
       if (it.vt != null && (typeof it.vt !== "string" || it.vt.length > 30)) return `Nombre de opción inválido en "${it.n}".`;
       if (it.v != null && (!Array.isArray(it.v) || it.v.length > 30 || it.v.some((x) => typeof x !== "string" || !x.trim() || x.length > 40))) return `Opciones inválidas en "${it.n}".`;
     }
