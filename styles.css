@@ -1748,3 +1748,30 @@ body .seccion .seccion-cabeza p{font-size:clamp(16px,1.2vw,19px)!important}
   body .seccion{padding-top:52px!important}
   body .seccion .seccion-cabeza h2{max-width:14ch!important;font-size:clamp(36px,10.5vw,46px)!important}
 }
+
+/* ===== "Pedidos reales": tarjetas estilo historias destacadas de Instagram ===== */
+body .referencias-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+body .referencia-card,body .referencia-card--instagram{position:relative;display:flex!important;flex-direction:column;justify-content:flex-end;gap:6px!important;min-height:0!important;aspect-ratio:4/5;padding:20px!important;border:0!important;border-radius:16px!important;overflow:hidden;isolation:isolate;color:#fff!important;text-decoration:none;background:#111 var(--foto) center/cover no-repeat!important;box-shadow:0 0 0 1px #ffffff14;transform:none!important;transition:box-shadow .3s,transform .3s}
+body .referencia-card::before{content:""!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1;background:linear-gradient(180deg,rgba(8,9,11,.05) 30%,rgba(8,9,11,.55) 60%,rgba(8,9,11,.95) 100%)!important;transition:opacity .3s}
+body .referencia-card::after{content:"";position:absolute;inset:0;z-index:-2;background:inherit;background-size:cover;transition:transform .7s cubic-bezier(.22,.61,.36,1)}
+body .referencia-card:hover,body .referencia-card:focus-visible{transform:translateY(-4px)!important;box-shadow:0 0 0 3px #08090b,0 0 0 5px #d7f44a,0 20px 40px #0008}
+/* aro de historia nueva en la de Instagram */
+body .referencia-card--instagram{box-shadow:0 0 0 3px #08090b,0 0 0 5px #d62976}
+body .referencia-card--instagram:hover,body .referencia-card--instagram:focus-visible{box-shadow:0 0 0 3px #08090b,0 0 0 5px #fa7e1e,0 20px 40px #0008}
+body .referencia-num{position:absolute;top:18px;left:20px;padding:5px 9px;border-radius:99px;background:#08090bb3;color:#fff!important;font:700 12px/1 var(--cond);letter-spacing:.14em;backdrop-filter:blur(4px)}
+body .referencia-card b{display:flex!important;align-items:center;gap:8px;font:400 clamp(26px,2.4vw,34px)/.95 var(--display)!important;text-transform:uppercase;color:#fff}
+body .referencia-card small{max-width:28ch!important;margin-top:6px!important;color:#d7d8dc!important;font:500 15px/1.35 var(--body)!important}
+body .referencia-flecha{align-self:flex-start;margin-top:10px;padding:8px 12px;border-radius:99px;background:var(--lime);color:var(--ink)!important;font:700 12px/1 var(--cond)!important;letter-spacing:.1em;text-transform:uppercase;transition:transform .2s}
+body .referencia-card--instagram .referencia-flecha{background:linear-gradient(90deg,#fa7e1e,#d62976,#962fbf);color:#fff!important}
+body .referencia-card:hover .referencia-flecha{transform:translateX(3px)}
+body .referencia-instagram-icon svg{stroke:#fff}
+@media(max-width:860px){
+  body .referencias-grid{display:flex!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 6px 8px;margin:0 -6px;scrollbar-width:none}
+  body .referencias-grid::-webkit-scrollbar{display:none}
+  body .referencia-card,body .referencia-card--instagram{flex:0 0 72%;scroll-snap-align:start;aspect-ratio:3/4;padding:16px!important}
+  body .referencia-card:hover{transform:none!important}
+  body .referencia-card b{font-size:26px!important}
+  body .referencia-card small{font-size:14px!important}
+}
+body .referencia-card:hover::after,body .referencia-card:focus-visible::after{transform:scale(1.05)}
+@media(min-width:861px){body .referencia-card,body .referencia-card--instagram{aspect-ratio:1/1.08}}
