@@ -1,6 +1,7 @@
 // Panel /admin: login, guardar catálogo y subir fotos a Vercel Blob.
 const { claveCorrecta } = require("./_auth");
-const { RUTA_CATALOGO, guardar, list } = require("./_blob");
+const { RUTA_CATALOGO, RUTA_TEXTOS, guardar, list } = require("./_blob");
+const { limpiarTextos } = require("./_textos");
 const { ESTADOS, mesDe, leerMes, modificarMes } = require("./_pedidos");
 
 const intentos = new Map(); // freno simple contra adivinar la contraseña
@@ -81,6 +82,12 @@ module.exports = async function handler(req, res) {
         addRandomSuffix: true, contentType: "application/json"
       });
       return responder(res, 200, { ok: true });
+    }
+
+    if (body.accion === "textos") {
+      const textos = limpiarTextos(body.textos);
+      await guardar(RUTA_TEXTOS, JSON.stringify(textos), { addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
+      return responder(res, 200, { ok: true, textos });
     }
 
     if (body.accion === "pedidos") {

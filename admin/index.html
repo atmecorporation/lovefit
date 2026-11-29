@@ -247,6 +247,18 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .cliente .pago{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:20px;background:var(--suave);border:1px solid var(--linea);font:700 11px/1.5 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
 .cliente em{display:block;font-style:normal}
 
+/* ---------- textos ---------- */
+.vista-textos{max-width:900px;margin:0 auto;padding:22px 26px 130px}
+.textos-form{display:flex;flex-direction:column;gap:16px}
+.textos-form .contador{display:block;text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+.textos-acciones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.vista-previa{background:#0d0e10;color:#f3f0ea;border-radius:var(--r);padding:22px;border:1px solid var(--linea)}
+.vista-previa small{display:flex;align-items:center;gap:10px;color:#b9bdca;font:700 12px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase}
+.vista-previa small::before{content:"";width:24px;height:2px;background:var(--lima)}
+.vista-previa h3{margin:12px 0 8px;font:400 34px/.95 Anton,Impact,sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+.vista-previa p{margin:0;color:#d7d8dc;font-size:15px;line-height:1.4}
+@media (max-width:820px){.vista-textos{padding:14px 12px 130px}.vista-previa h3{font-size:26px}}
+
 /* ---------- pedidos ---------- */
 .vista-pedidos{max-width:1440px;margin:0 auto;padding:22px 26px 130px}
 .ped-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;background:var(--panel);border:1px solid var(--linea);border-left:8px solid var(--lima);border-radius:var(--r);padding:16px 18px}
@@ -390,6 +402,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <nav class="pestanas" aria-label="Secciones del panel">
         <button type="button" class="activa" data-vista="catalogo">Catálogo</button>
         <button type="button" data-vista="pedidos">Pedidos <b id="pedidosNuevos" hidden></b></button>
+        <button type="button" data-vista="textos">Textos</button>
       </nav>
       <a class="btn btn-tienda" href="../" target="_blank" rel="noopener" title="Abrir la tienda en otra pestaña">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-5h4v5"/></svg>
@@ -451,6 +464,27 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <div class="tabla" id="tabla"></div>
     </main>
   </div>
+
+  <section class="vista-textos hidden" id="vistaTextos">
+    <div class="ped-cab">
+      <div>
+        <h2>Textos de la tienda</h2>
+        <p>El bloque que aparece arriba del catálogo. Si dejas un campo vacío, se usa el texto original.</p>
+      </div>
+    </div>
+    <div class="tarjeta textos-form">
+      <div><label for="txEtiqueta">Etiqueta pequeña</label><input id="txEtiqueta" data-texto="catalogoEtiqueta" maxlength="60"><span class="contador" data-contador="txEtiqueta"></span></div>
+      <div><label for="txTitulo">Título</label><input id="txTitulo" data-texto="catalogoTitulo" maxlength="90"><span class="contador" data-contador="txTitulo"></span></div>
+      <div><label for="txTexto">Texto</label><textarea id="txTexto" data-texto="catalogoTexto" maxlength="300" rows="3"></textarea><span class="contador" data-contador="txTexto"></span></div>
+      <div><span class="etiqueta">Así se verá</span>
+        <div class="vista-previa"><small id="vpEtiqueta"></small><h3 id="vpTitulo"></h3><p id="vpTexto"></p></div>
+      </div>
+      <div class="textos-acciones">
+        <button type="button" class="btn" id="txRestaurar">Volver al texto original</button>
+        <button type="button" class="btn btn-negro" id="txGuardar">Guardar textos</button>
+      </div>
+    </div>
+  </section>
 
   <section class="vista-pedidos hidden" id="vistaPedidos">
     <div class="ped-cab">
@@ -596,7 +630,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   }
 
   function cargar() {
-    window.LOVEFIT_GRUPOS = null;
+    window.LOVEFIT_GRUPOS = null; window.LOVEFIT_TEXTOS = null;
     return new Promise(function (ok, mal) {
       var sc = document.createElement("script");
       sc.src = "/api/productos?t=" + Date.now();
@@ -605,6 +639,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       document.head.appendChild(sc);
     }).then(function () {
       grupos = JSON.parse(JSON.stringify(window.LOVEFIT_GRUPOS));
+      textosGuardados = Object.assign({}, window.LOVEFIT_TEXTOS || {});
       fijarOriginal();
       fotosPendientes = {}; extrasPendientes = {}; nuevos = {}; catsNuevas = {};
       pintarTodo();
@@ -1126,6 +1161,49 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     });
   }
 
+  // ---------- textos de la tienda ----------
+  var TEXTOS_ORIGINALES = {
+    catalogoEtiqueta: "Catálogo noviembre 2026",
+    catalogoTitulo: "Carga la barra con lo que vas a regalar",
+    catalogoTexto: "Cada producto que agregas suma un disco a tu barra. Cuando termines, tu pedido sale listo por WhatsApp."
+  };
+  var textosGuardados = {};
+  function campoTexto(k) { return document.querySelector('[data-texto="' + k + '"]'); }
+  function pintarTextos() {
+    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) {
+      var el = campoTexto(k);
+      el.value = textosGuardados[k] || "";
+      el.placeholder = TEXTOS_ORIGINALES[k];
+    });
+    previaTextos();
+  }
+  function previaTextos() {
+    var v = function (k) { return campoTexto(k).value.trim() || TEXTOS_ORIGINALES[k]; };
+    $("vpEtiqueta").textContent = v("catalogoEtiqueta");
+    $("vpTitulo").textContent = v("catalogoTitulo");
+    $("vpTexto").textContent = v("catalogoTexto");
+    document.querySelectorAll("[data-contador]").forEach(function (c) {
+      var el = $(c.getAttribute("data-contador"));
+      c.textContent = el.value.length + " / " + el.maxLength;
+    });
+  }
+  $("vistaTextos").addEventListener("input", previaTextos);
+  $("txRestaurar").addEventListener("click", function () {
+    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { campoTexto(k).value = ""; });
+    previaTextos();
+    toast("Campos vacíos: al guardar se usará el texto original.", "ok");
+  });
+  $("txGuardar").addEventListener("click", function () {
+    var boton = this, textos = {};
+    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { textos[k] = campoTexto(k).value.trim(); });
+    boton.disabled = true; boton.textContent = "Guardando...";
+    api({ accion: "textos", textos: textos }).then(function (r) {
+      textosGuardados = r.textos || textos;
+      toast("¡Textos guardados! La tienda los muestra en menos de un minuto.", "ok");
+    }).catch(function (e) { toast("No se pudieron guardar: " + e.message, "mal"); })
+      .then(function () { boton.disabled = false; boton.textContent = "Guardar textos"; });
+  });
+
   // ---------- pestañas ----------
   var vistaActual = "catalogo";
   document.querySelector(".pestanas").addEventListener("click", function (e) {
@@ -1135,6 +1213,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     document.querySelectorAll(".pestanas [data-vista]").forEach(function (x) { x.classList.toggle("activa", x === b); });
     $("vistaCatalogo").classList.toggle("hidden", vistaActual !== "catalogo");
     $("vistaPedidos").classList.toggle("hidden", vistaActual !== "pedidos");
+    $("vistaTextos").classList.toggle("hidden", vistaActual !== "textos");
+    if (vistaActual === "textos") pintarTextos();
     window.scrollTo(0, 0);
     if (vistaActual === "pedidos") cargarPedidos($("mesPedidos").value, !$("mesPedidos").options.length);
   });

@@ -650,7 +650,17 @@ document.addEventListener("keydown", function (e) {
   if (gal) gal.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(function () { marcarPunto(fotoActual()); }, 60); }, { passive: true });
 })();
 
+// textos editables desde /admin (si no hay, quedan los del HTML)
+function aplicarTextos() {
+  var t = window.LOVEFIT_TEXTOS || {};
+  [["catalogoEtiqueta", "textoCatEtiqueta"], ["catalogoTitulo", "textoCatTitulo"], ["catalogoTexto", "textoCatTexto"]].forEach(function (par) {
+    var el = document.getElementById(par[1]);
+    if (el && typeof t[par[0]] === "string" && t[par[0]].trim()) el.textContent = t[par[0]].trim();
+  });
+}
+
 function iniciar() {
+  aplicarTextos();
   prepararDatos();
   recuperarCarrito();
   cargarDatos();

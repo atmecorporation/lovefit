@@ -4,6 +4,7 @@ const { get, put, list } = require("@vercel/blob");
 
 const ACCESO = "private";
 const RUTA_CATALOGO = "catalogo/productos.json";
+const RUTA_TEXTOS = "catalogo/textos.json";
 
 async function leerTexto(ruta) {
   const r = await get(ruta, { access: ACCESO, useCache: false });
@@ -15,4 +16,4 @@ function guardar(ruta, datos, opciones) {
   return put(ruta, datos, Object.assign({ access: ACCESO }, opciones));
 }
 
-module.exports = { ACCESO, RUTA_CATALOGO, leerTexto, guardar, get, list };
+module.exports = { ACCESO, RUTA_CATALOGO, RUTA_TEXTOS, leerTexto, guardar, get, list };
