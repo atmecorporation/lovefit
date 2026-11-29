@@ -1330,3 +1330,7 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .carrito-total b{font-size:34px}
 }
 @media(prefers-reduced-motion:reduce){.carrito,.carrito-fondo,.carrito-aviso{transition:none}.header-cart b.salto{animation:none}}
+
+/* El pie deja espacio para la barra fija y el botón "volver arriba", así nada queda tapado */
+.pie{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+@media(max-width:700px){.pie{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}}
