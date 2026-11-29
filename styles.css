@@ -1667,3 +1667,7 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .fp-rel:hover span,.fp-rel:focus-visible span{text-decoration-color:var(--lime)}
   .fp-rel b{font-size:13px}
 }
+
+/* Ficha del producto: se desplaza igual, pero sin mostrar la barra de desplazamiento */
+.ficha-producto,.fp-info{scrollbar-width:none;-ms-overflow-style:none}
+.ficha-producto::-webkit-scrollbar,.fp-info::-webkit-scrollbar{display:none;width:0;height:0}
