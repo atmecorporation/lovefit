@@ -1598,3 +1598,10 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
 @media(max-width:760px){
   .ficha-producto .fp-compra{max-width:none!important;width:auto;margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
 }
+
+/* Pellizco en celular: amplía dentro del recuadro de la foto; un dedo sigue deslizando entre fotos */
+@media(hover:none),(pointer:coarse){
+  .fp-slide.con-zoom img{transform:none}
+  .fp-galeria{touch-action:pan-x pan-y}
+  .fp-galeria.con-zoom{touch-action:none}
+}

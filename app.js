@@ -232,7 +232,7 @@ function pintarGaleria(it) {
     return '<div class="fp-slide"><img src="' + esc(src) + '" alt="' + esc(it.n) + (lista.length > 1 ? " — foto " + (i + 1) + " de " + lista.length : "") + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" draggable="false"></div>';
   }).join("");
   var pista = document.getElementById("fpPista");
-  if (pista) pista.textContent = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches ? "Pasa el mouse para ampliar" : "Toca la foto para ampliar";
+  if (pista) pista.textContent = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches ? "Pasa el mouse para ampliar" : "Pellizca para ampliar";
   gal.scrollLeft = 0;
   var varias = lista.length > 1;
   puntos.hidden = !varias;
@@ -254,8 +254,8 @@ function marcarPunto(i) {
 }
 // ---------- zoom dentro de la ficha (estilo Amazon) ----------
 // Computadora: al pasar el mouse la foto se amplía en su lugar y sigue al cursor.
-// Celular: tocar amplía en el punto tocado; arrastrar el dedo recorre la foto; tocar otra vez vuelve.
-var zoomTactil = null;   // el nivel de zoom (1.2x) está en styles.css
+// Celular: pellizcar con dos dedos amplía la foto en su lugar; al soltar vuelve sola a su tamaño (como en Instagram).
+var zoomTactil = null;   // el nivel de zoom con mouse (1.2x) está en styles.css
 function moverZoom(slide, clientX, clientY) {
   var r = slide.getBoundingClientRect(), img = slide.querySelector("img");
   if (!r.width || !img) return;
@@ -270,6 +270,7 @@ function activarZoom(slide, clientX, clientY) {
 }
 function quitarZoom() {
   document.querySelectorAll("#fpGaleria .con-zoom").forEach(function (x) { x.classList.remove("con-zoom"); });
+  document.querySelectorAll("#fpGaleria .fp-slide img").forEach(function (img) { if (img.style.transform) { img.style.transition = ""; img.style.transform = ""; } });
   var gal = document.getElementById("fpGaleria"); if (gal) gal.classList.remove("con-zoom");
   zoomTactil = null;
 }
@@ -286,28 +287,37 @@ function quitarZoom() {
     else moverZoom(slide, e.clientX, e.clientY);
   });
   gal.addEventListener("mouseleave", function () { if (conMouse) quitarZoom(); });
-  // celular: tocar para ampliar / volver; arrastrar para recorrer
-  var inicio = null;
+  // celular: pellizco con dos dedos; un dedo sigue deslizando entre fotos
+  var pinza = null;
+  function distancia(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; }
   gal.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1) return;
-    var t = e.touches[0];
-    inicio = { x: t.clientX, y: t.clientY, movio: false };
+    if (e.touches.length !== 2) return;
+    var slide = e.target.closest(".fp-slide");
+    if (!slide) return;
+    var img = slide.querySelector("img"), r = slide.getBoundingClientRect();
+    var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    img.style.transition = "none";
+    img.style.transformOrigin = ((cx - r.left) / (r.width || 1) * 100) + "% " + ((cy - r.top) / (r.height || 1) * 100) + "%";
+    pinza = { img: img, d0: distancia(e.touches), cx: cx, cy: cy };
+    zoomTactil = slide;
+    gal.classList.add("con-zoom");
   }, { passive: true });
   gal.addEventListener("touchmove", function (e) {
-    if (!inicio || e.touches.length !== 1) return;
-    var t = e.touches[0];
-    if (Math.abs(t.clientX - inicio.x) > 8 || Math.abs(t.clientY - inicio.y) > 8) inicio.movio = true;
-    if (zoomTactil) { e.preventDefault(); moverZoom(zoomTactil, t.clientX, t.clientY); }
+    if (!pinza || e.touches.length !== 2) return;
+    e.preventDefault();   // que el pellizco no mueva la página ni la galería
+    var escala = Math.max(1, Math.min(3, distancia(e.touches) / pinza.d0));
+    var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - pinza.cx, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - pinza.cy;
+    pinza.img.style.transform = "translate(" + mx + "px," + my + "px) scale(" + escala + ")";
   }, { passive: false });
-  gal.addEventListener("touchend", function (e) {
-    if (!inicio) return;
-    var fueToque = !inicio.movio, punto = inicio; inicio = null;
-    if (!fueToque) return;
-    e.preventDefault();   // evita el clic fantasma
-    var slide = e.target.closest(".fp-slide");
-    if (zoomTactil) quitarZoom();
-    else if (slide) { zoomTactil = slide; activarZoom(slide, punto.x, punto.y); }
-  }, { passive: false });
+  function soltarPinza(e) {
+    if (!pinza || (e.touches && e.touches.length >= 2)) return;
+    var img = pinza.img; pinza = null;
+    img.style.transition = "transform .3s cubic-bezier(.22,.61,.36,1)";
+    img.style.transform = "";
+    setTimeout(function () { img.style.transition = ""; gal.classList.remove("con-zoom"); zoomTactil = null; }, 320);
+  }
+  gal.addEventListener("touchend", soltarPinza);
+  gal.addEventListener("touchcancel", soltarPinza);
   gal.addEventListener("scroll", function () { if (!zoomTactil && !conMouse) quitarZoom(); }, { passive: true });
 })();
 
