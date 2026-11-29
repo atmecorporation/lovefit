@@ -1561,10 +1561,11 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
   .carrito-cerrar:hover,.carrito-cerrar:focus{background:transparent;border-color:#ffffff2e;color:var(--tiza);outline:none}
 }
 
-/* Foto de la ficha en celular: completa, sin recortes, hasta media pantalla de alto */
+/* Foto de la ficha: siempre completa, nunca recortada */
+.fp-foto .fp-slide img{object-fit:contain!important;background:#0e0f12}
 @media(max-width:760px){
   .fp-foto{background:#0e0f12}
-  .fp-galeria{height:auto}
-  .fp-slide{height:min(100vw,52vh);height:min(100vw,52dvh);background:#0e0f12}
-  .fp-foto .fp-slide img{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important}
+  .fp-galeria{height:auto;align-items:center}
+  .fp-slide{height:auto!important;display:flex;align-items:center;justify-content:center;background:#0e0f12}
+  .fp-foto .fp-slide img{width:100%!important;height:auto!important;max-height:62vh!important;max-height:62dvh!important;aspect-ratio:auto!important}
 }
