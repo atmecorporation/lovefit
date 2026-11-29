@@ -1,5 +1,6 @@
 // Autenticación del panel /admin. Los archivos de /api que empiezan con "_" no son rutas públicas.
 const crypto = require("crypto");
+const { tokenBlob } = require("./_blob");
 
 // Hash scrypt de la contraseña (no la contraseña en sí). Para cambiarla, define
 // ADMIN_PASSWORD en Vercel → Settings → Environment Variables y se usará esa.
@@ -8,8 +9,8 @@ const HASH = "68fba6a2cd16fb4996cbfc8f0e6eb418b303878dea34b05c44241ff08a0d0822";
 const DURACION_MS = 30 * 24 * 60 * 60 * 1000; // la sesión dura 30 días
 
 function secreto() {
-  const s = process.env.SESSION_SECRET || process.env.BLOB_READ_WRITE_TOKEN;
-  if (!s) throw new Error("Falta conectar Vercel Blob al proyecto.");
+  const s = process.env.SESSION_SECRET || tokenBlob();
+  if (!s) throw new Error("Falta conectar Vercel Blob al proyecto (Storage → Blob → Connect) y luego hacer Redeploy.");
   return s;
 }
 

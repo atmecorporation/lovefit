@@ -1,7 +1,7 @@
 // Panel /admin: login, guardar catálogo y subir fotos a Vercel Blob.
 const { put } = require("@vercel/blob");
 const { claveCorrecta, crearSesion, sesionValida } = require("./_auth");
-const { RUTA_CATALOGO, urlCatalogo } = require("./_blob");
+const { RUTA_CATALOGO, tokenBlob, urlCatalogo } = require("./_blob");
 const intentos = new Map(); // freno simple contra adivinar la contraseña
 
 function responder(res, estado, datos) {
@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
       const datos = Buffer.from(String(body.base64 || ""), "base64");
       if (!datos.length || datos.length > 4 * 1024 * 1024) return responder(res, 400, { error: "Foto vacía o muy pesada." });
       const blob = await put(`fotos/${id}.${tipo === "image/jpeg" ? "jpg" : "webp"}`, datos, {
-        access: "public", addRandomSuffix: true, contentType: tipo
+        access: "public", token: tokenBlob(), addRandomSuffix: true, contentType: tipo
       });
       return responder(res, 200, { url: blob.url });
     }
@@ -63,12 +63,12 @@ module.exports = async function handler(req, res) {
       if (error) return responder(res, 400, { error });
       const json = JSON.stringify(body.grupos);
       const blob = await put(RUTA_CATALOGO, json, {
-        access: "public", addRandomSuffix: false, allowOverwrite: true,
+        access: "public", token: tokenBlob(), addRandomSuffix: false, allowOverwrite: true,
         contentType: "application/json", cacheControlMaxAge: 60
       });
       // Copia de respaldo con fecha, por si hay que volver atrás.
       await put("catalogo/respaldos/" + new Date().toISOString().replace(/[:.]/g, "-") + ".json", json, {
-        access: "public", addRandomSuffix: true, contentType: "application/json"
+        access: "public", token: tokenBlob(), addRandomSuffix: true, contentType: "application/json"
       });
       const esperada = urlCatalogo();
       return responder(res, 200, { ok: true, aviso: esperada && esperada !== blob.url ? "Define CATALOGO_URL=" + blob.url + " en Vercel." : "" });
