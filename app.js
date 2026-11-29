@@ -476,17 +476,6 @@ window.addEventListener("scroll",function(){var header=document.querySelector(".
   window.addEventListener("scroll",actualizar,{passive:true});
 })();
 (function(){
-  var boton=document.getElementById("botonArriba");
-  if(!boton)return;
-  // solo aparece al llegar al final de la página (cuando se ve el pie), para no tapar productos
-  var pie=document.querySelector(".pie");
-  function alFinal(){var doc=document.documentElement;return window.innerHeight+window.scrollY>=doc.scrollHeight-(pie?pie.offsetHeight*0.5:300);}
-  function actualizar(){boton.classList.toggle("is-visible",window.scrollY>420&&alFinal());}
-  actualizar();
-  window.addEventListener("scroll",actualizar,{passive:true});
-  window.addEventListener("resize",actualizar,{passive:true});
-})();
-(function(){
   var header=document.querySelector(".cabecera");
   var toggle=document.querySelector(".nav-toggle");
   var menu=document.getElementById("menuCategorias");
