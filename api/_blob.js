@@ -1,22 +1,18 @@
-// Ruta fija del catálogo dentro de Vercel Blob.
+// Acceso a Vercel Blob (store privado). En Vercel las credenciales se resuelven solas
+// (OIDC + BLOB_STORE_ID, o BLOB_READ_WRITE_TOKEN): no hace falta pasar ningún token.
+const { get, put } = require("@vercel/blob");
+
+const ACCESO = "private";
 const RUTA_CATALOGO = "catalogo/productos.json";
 
-// Busca la clave de Vercel Blob. Normalmente es BLOB_READ_WRITE_TOKEN, pero si al
-// conectar el Blob se eligió otro prefijo (p. ej. LOVEFIT_READ_WRITE_TOKEN) también la encuentra.
-function tokenBlob() {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
-  const nombre = Object.keys(process.env).find(
-    (k) => /READ_WRITE_TOKEN$/.test(k) && /^vercel_blob_rw_/.test(process.env[k] || "")
-  );
-  return nombre ? process.env[nombre] : "";
+async function leerTexto(ruta) {
+  const r = await get(ruta, { access: ACCESO, useCache: false });
+  if (!r || r.statusCode !== 200) return null;
+  return await new Response(r.stream).text();
 }
 
-// La URL pública se deduce del token (vercel_blob_rw_<storeId>_<secreto>),
-// así la tienda la lee sin gastar operaciones de "list". CATALOGO_URL permite fijarla a mano.
-function urlCatalogo() {
-  if (process.env.CATALOGO_URL) return process.env.CATALOGO_URL;
-  const m = /^vercel_blob_rw_([a-z0-9]+)_/i.exec(tokenBlob());
-  return m ? `https://${m[1].toLowerCase()}.public.blob.vercel-storage.com/${RUTA_CATALOGO}` : "";
+function guardar(ruta, datos, opciones) {
+  return put(ruta, datos, Object.assign({ access: ACCESO }, opciones));
 }
 
-module.exports = { RUTA_CATALOGO, tokenBlob, urlCatalogo };
+module.exports = { ACCESO, RUTA_CATALOGO, leerTexto, guardar, get };

@@ -1,7 +1,7 @@
 // Panel /admin: login, guardar catálogo y subir fotos a Vercel Blob.
-const { put } = require("@vercel/blob");
-const { claveCorrecta, crearSesion, sesionValida } = require("./_auth");
-const { RUTA_CATALOGO, tokenBlob, urlCatalogo } = require("./_blob");
+const { claveCorrecta } = require("./_auth");
+const { RUTA_CATALOGO, guardar } = require("./_blob");
+
 const intentos = new Map(); // freno simple contra adivinar la contraseña
 
 function responder(res, estado, datos) {
@@ -26,52 +26,46 @@ function validarGrupos(grupos) {
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return responder(res, 405, { error: "Método no permitido" });
-  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  let body;
+  try { body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}); }
+  catch (e) { return responder(res, 400, { error: "Pedido inválido." }); }
+
+  // Cada pedido trae la contraseña; se limita a 5 fallos cada 5 minutos por IP.
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
+  const reg = intentos.get(ip) || { n: 0, hasta: 0 };
+  if (reg.hasta > Date.now()) return responder(res, 429, { error: "Demasiados intentos. Espera unos minutos." });
+  if (!claveCorrecta(body.sesion)) {
+    reg.n += 1;
+    if (reg.n >= 5) { reg.n = 0; reg.hasta = Date.now() + 5 * 60 * 1000; }
+    intentos.set(ip, reg);
+    return responder(res, 401, { error: "Contraseña incorrecta." });
+  }
+  intentos.delete(ip);
 
   try {
-    if (body.accion === "login") {
-      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
-      const reg = intentos.get(ip) || { n: 0, hasta: 0 };
-      if (reg.hasta > Date.now()) return responder(res, 429, { error: "Demasiados intentos. Espera unos minutos." });
-      if (!claveCorrecta(body.clave)) {
-        reg.n += 1;
-        if (reg.n >= 5) { reg.n = 0; reg.hasta = Date.now() + 5 * 60 * 1000; }
-        intentos.set(ip, reg);
-        return responder(res, 401, { error: "Contraseña incorrecta." });
-      }
-      intentos.delete(ip);
-      return responder(res, 200, { sesion: crearSesion() });
-    }
-
-    if (!sesionValida(body.sesion)) return responder(res, 401, { error: "Tu sesión venció. Vuelve a entrar." });
-
-    if (body.accion === "verificar") return responder(res, 200, { ok: true });
+    if (body.accion === "login") return responder(res, 200, { ok: true });
 
     if (body.accion === "foto") {
       const id = String(body.id || "").replace(/[^a-z0-9-]/g, "") || "producto";
-      const tipo = body.tipo === "image/jpeg" ? "image/jpeg" : "image/webp";
+      const jpg = body.tipo === "image/jpeg";
       const datos = Buffer.from(String(body.base64 || ""), "base64");
       if (!datos.length || datos.length > 4 * 1024 * 1024) return responder(res, 400, { error: "Foto vacía o muy pesada." });
-      const blob = await put(`fotos/${id}.${tipo === "image/jpeg" ? "jpg" : "webp"}`, datos, {
-        access: "public", token: tokenBlob(), addRandomSuffix: true, contentType: tipo
+      const blob = await guardar(`fotos/${id}-${Date.now()}.${jpg ? "jpg" : "webp"}`, datos, {
+        addRandomSuffix: true, contentType: jpg ? "image/jpeg" : "image/webp"
       });
-      return responder(res, 200, { url: blob.url });
+      return responder(res, 200, { url: "/api/foto?p=" + encodeURIComponent(blob.pathname) });
     }
 
     if (body.accion === "guardar") {
       const error = validarGrupos(body.grupos);
       if (error) return responder(res, 400, { error });
       const json = JSON.stringify(body.grupos);
-      const blob = await put(RUTA_CATALOGO, json, {
-        access: "public", token: tokenBlob(), addRandomSuffix: false, allowOverwrite: true,
-        contentType: "application/json", cacheControlMaxAge: 60
-      });
+      await guardar(RUTA_CATALOGO, json, { addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
       // Copia de respaldo con fecha, por si hay que volver atrás.
-      await put("catalogo/respaldos/" + new Date().toISOString().replace(/[:.]/g, "-") + ".json", json, {
-        access: "public", token: tokenBlob(), addRandomSuffix: true, contentType: "application/json"
+      await guardar("catalogo/respaldos/" + new Date().toISOString().replace(/[:.]/g, "-") + ".json", json, {
+        addRandomSuffix: true, contentType: "application/json"
       });
-      const esperada = urlCatalogo();
-      return responder(res, 200, { ok: true, aviso: esperada && esperada !== blob.url ? "Define CATALOGO_URL=" + blob.url + " en Vercel." : "" });
+      return responder(res, 200, { ok: true });
     }
 
     return responder(res, 400, { error: "Acción desconocida." });

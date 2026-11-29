@@ -1,20 +1,13 @@
 // Devuelve el catálogo actual como script: window.LOVEFIT_GRUPOS = [...]
 // Si todavía no se guardó nada desde /admin, usa el productos.js del repo.
-const { urlCatalogo } = require("./_blob");
-
-async function catalogoGuardado() {
-  const url = urlCatalogo();
-  if (!url) return null;
-  const r = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
-  if (!r.ok) return null;
-  const txt = await r.text();
-  JSON.parse(txt); // si está dañado, usa el respaldo del repo
-  return txt;
-}
+const { RUTA_CATALOGO, leerTexto } = require("./_blob");
 
 module.exports = async function handler(req, res) {
   let json = null;
-  try { json = await catalogoGuardado(); } catch (e) { json = null; }
+  try {
+    json = await leerTexto(RUTA_CATALOGO);
+    if (json) JSON.parse(json); // si está dañado, usa el del repo
+  } catch (e) { json = null; }
 
   if (!json) {
     try {
@@ -29,6 +22,7 @@ module.exports = async function handler(req, res) {
   }
 
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=10, stale-while-revalidate=60");
+  // La tienda lo toma del caché de Vercel hasta 60 s; el admin lo pide siempre fresco (?t=).
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
   res.end("window.LOVEFIT_GRUPOS = " + json + ";\n");
 };

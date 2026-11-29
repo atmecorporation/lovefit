@@ -176,8 +176,9 @@ main{max-width:1100px;margin:0 auto;padding:16px}
   $("formLogin").addEventListener("submit", function (e) {
     e.preventDefault();
     $("errorLogin").textContent = ""; $("botonLogin").disabled = true;
-    api({ accion: "login", clave: $("clave").value }).then(function (r) {
-      sesion = r.sesion; guardar(sesion, $("recordar").checked); $("clave").value = "";
+    sesion = $("clave").value.trim();
+    api({ accion: "login" }).then(function () {
+      guardar(sesion, $("recordar").checked); $("clave").value = "";
       return abrirPanel();
     }).catch(function (err) { $("errorLogin").textContent = err.message; })
       .then(function () { $("botonLogin").disabled = false; });
@@ -237,7 +238,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
   function aCentimos(v) { v = String(v).replace(",", ".").trim(); if (!v) return null; var n = Math.round(parseFloat(v) * 100); return isNaN(n) ? null : n; }
   function rutaFoto(it) {
     if (fotosPendientes[it.id]) return fotosPendientes[it.id].preview;
-    var f = it.f || ("fotos/" + it.id + ".webp"); return /^https?:/.test(f) ? f : "../" + f;
+    var f = it.f || ("fotos/" + it.id + ".webp"); return /^(https?:|\/)/.test(f) ? f : "../" + f;
   }
 
   function slug(t) {
