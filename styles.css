@@ -1666,3 +1666,14 @@ html.carrito-abierto,html.carrito-abierto body{overflow:hidden}
 /* Ficha del producto: se desplaza igual, pero sin mostrar la barra de desplazamiento */
 .ficha-producto,.fp-info{scrollbar-width:none;-ms-overflow-style:none}
 .ficha-producto::-webkit-scrollbar,.fp-info::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* "También te puede gustar" en celular: mismo diseño (nombre y precio sobre la foto), en fila deslizable */
+@media(max-width:760px){
+  .fp-rel-lista{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity}
+  .fp-rel{position:relative;display:block;flex:0 0 140px;min-width:0;padding:0;border:0;border-radius:10px;overflow:hidden;background:#0e0f12;text-align:left;isolation:isolate;box-shadow:0 0 0 1px #ffffff12}
+  .fp-rel img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;object-fit:cover;border:0;border-radius:0}
+  .fp-rel::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 40%,rgba(8,9,11,.55) 62%,rgba(8,9,11,.94) 100%);pointer-events:none}
+  .fp-rel span{position:absolute;left:9px;right:9px;bottom:33px;z-index:2;margin:0;color:#fff;font:700 13px/1.1 var(--cond);letter-spacing:.02em;-webkit-line-clamp:2;text-shadow:0 1px 6px #0008}
+  .fp-rel b{position:absolute;left:9px;bottom:9px;z-index:2;display:inline-flex;align-items:baseline;gap:5px;margin:0;padding:3px 8px;border-radius:99px;background:var(--lime);color:var(--ink);font:700 12px/1.1 var(--cond)}
+  .fp-rel b s{color:#3d4a12;font-size:10px;font-weight:600}
+}
