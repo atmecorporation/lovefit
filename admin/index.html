@@ -476,6 +476,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <div><label for="txEtiqueta">Etiqueta pequeña</label><input id="txEtiqueta" data-texto="catalogoEtiqueta" maxlength="60"><span class="contador" data-contador="txEtiqueta"></span></div>
       <div><label for="txTitulo">Título</label><input id="txTitulo" data-texto="catalogoTitulo" maxlength="90"><span class="contador" data-contador="txTitulo"></span></div>
       <div><label for="txTexto">Texto</label><textarea id="txTexto" data-texto="catalogoTexto" maxlength="300" rows="3"></textarea><span class="contador" data-contador="txTexto"></span></div>
+      <div style="border-top:1px solid var(--linea);padding-top:16px"><span class="etiqueta" style="color:var(--txt)">Botón del inicio</span><div class="ayuda-campo" style="margin:0 0 10px">El botón con borde junto a "Arma tu pedido", en la portada.</div></div>
+      <div><label for="txBotonTexto">Texto del botón</label><input id="txBotonTexto" data-texto="heroBotonTexto" maxlength="40"><span class="contador" data-contador="txBotonTexto"></span></div>
+      <div><label for="txBotonLink">Enlace del botón</label><input id="txBotonLink" data-texto="heroBotonLink" maxlength="500" inputmode="url" placeholder="https://..."><div class="ayuda-campo" id="txBotonAviso">Debe empezar con https:// (por ejemplo el enlace de Google Drive del catálogo).</div></div>
       <div><span class="etiqueta">Así se verá</span>
         <div class="vista-previa"><small id="vpEtiqueta"></small><h3 id="vpTitulo"></h3><p id="vpTexto"></p></div>
       </div>
@@ -1165,7 +1168,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   var TEXTOS_ORIGINALES = {
     catalogoEtiqueta: "Catálogo noviembre 2026",
     catalogoTitulo: "Carga la barra con lo que vas a regalar",
-    catalogoTexto: "Cada producto que agregas suma un disco a tu barra. Cuando termines, tu pedido sale listo por WhatsApp."
+    catalogoTexto: "Cada producto que agregas suma un disco a tu barra. Cuando termines, tu pedido sale listo por WhatsApp.",
+    heroBotonTexto: "Ver catálogo noviembre",
+    heroBotonLink: "https://drive.google.com/file/d/1XsG1-MBqHF6Ev15bqmiJtPkK4m0kkQ7S/view"
   };
   var textosGuardados = {};
   function campoTexto(k) { return document.querySelector('[data-texto="' + k + '"]'); }
@@ -1196,6 +1201,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   $("txGuardar").addEventListener("click", function () {
     var boton = this, textos = {};
     Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { textos[k] = campoTexto(k).value.trim(); });
+    if (textos.heroBotonLink && !/^https?:\/\/\S+$/i.test(textos.heroBotonLink)) {
+      toast("El enlace del botón debe empezar con https://", "mal"); campoTexto("heroBotonLink").focus(); return;
+    }
     boton.disabled = true; boton.textContent = "Guardando...";
     api({ accion: "textos", textos: textos }).then(function (r) {
       textosGuardados = r.textos || textos;

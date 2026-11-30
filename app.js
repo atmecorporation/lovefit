@@ -679,6 +679,12 @@ function aplicarTextos() {
     var el = document.getElementById(par[1]);
     if (el && typeof t[par[0]] === "string" && t[par[0]].trim()) el.textContent = t[par[0]].trim();
   });
+  // botón del inicio: texto y enlace (solo direcciones web http/https)
+  var boton = document.getElementById("textoHeroBoton");
+  if (boton) {
+    if (typeof t.heroBotonTexto === "string" && t.heroBotonTexto.trim()) boton.textContent = t.heroBotonTexto.trim();
+    if (typeof t.heroBotonLink === "string" && /^https?:\/\//i.test(t.heroBotonLink.trim())) boton.href = t.heroBotonLink.trim();
+  }
 }
 
 function iniciar() {
