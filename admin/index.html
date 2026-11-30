@@ -259,6 +259,14 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .vista-previa p{margin:0;color:#d7d8dc;font-size:15px;line-height:1.4}
 @media (max-width:820px){.vista-textos{padding:14px 12px 130px}.vista-previa h3{font-size:26px}}
 
+/* ---------- pedidos: eliminar y nuevo pedido ---------- */
+.borrar-pedido{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--linea2);background:var(--panel);color:var(--sub);cursor:pointer}
+.borrar-pedido:hover,.borrar-pedido:focus-visible{border-color:var(--rojo);color:var(--rojo);background:var(--peligro-hover)}
+.np-item{display:grid;grid-template-columns:minmax(0,1fr) 72px 38px;gap:8px;align-items:end}
+.np-item .np-var{grid-column:1/2}
+.np-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px solid var(--linea)}
+.np-total b{font:400 28px/1 Anton,sans-serif}
+
 /* ---------- pedidos ---------- */
 .vista-pedidos{max-width:1440px;margin:0 auto;padding:22px 26px 130px}
 .ped-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;background:var(--panel);border:1px solid var(--linea);border-left:8px solid var(--lima);border-radius:var(--r);padding:16px 18px}
@@ -270,7 +278,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ped-filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .ped-filtros button{border:1px solid var(--linea2);background:var(--panel);border-radius:20px;padding:7px 13px;cursor:pointer;font:700 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
 .ped-filtros button.activo{background:var(--fuerte);border-color:var(--fuerte);color:var(--fuerte-txt)}
-.pedido-fila{display:grid;grid-template-columns:200px minmax(0,1fr) 110px 170px;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
+.pedido-fila{display:grid;grid-template-columns:200px minmax(0,1fr) 110px 170px 40px;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
 .pedido-fila:last-child{border-bottom:0}
 .pedido-fila .cod{font:700 16px/1.1 var(--cond);letter-spacing:.06em}
 .pedido-fila .cod small{display:block;color:var(--sub);font:500 13px/1.3 Barlow,sans-serif;letter-spacing:0;margin-top:3px}
@@ -314,11 +322,12 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .ped-cab{padding:14px;border-left-width:6px}
   .ped-cab h2{font-size:24px}
   .ped-cab select{flex:1}
-  .pedido-fila{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cod monto" "items items" "estado estado";gap:8px 12px;padding:14px 12px}
+  .pedido-fila{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cod monto" "items items" "estado borrar";gap:8px 12px;padding:14px 12px}
   .pedido-fila .cod{grid-area:cod}
   .pedido-fila ul{grid-area:items}
   .pedido-fila .monto{grid-area:monto}
   .pedido-fila select{grid-area:estado}
+  .pedido-fila .borrar-pedido{grid-area:borrar;justify-self:end}
   .top .btn{padding:9px 12px}
   .layout{display:block;min-height:0}
 
@@ -529,6 +538,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         <p>Se guardan cuando un cliente pulsa "Pedir por WhatsApp". El código (LF-…) también llega en su mensaje. Márcalos como vendidos cuando se concreten.</p>
       </div>
       <select id="mesPedidos" aria-label="Mes"></select>
+      <button class="btn btn-negro" id="nuevoPedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="texto-largo">Nuevo pedido</span></button>
       <button class="btn" id="recargarPedidos" title="Actualizar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="texto-largo">Actualizar</span></button>
     </div>
     <div class="resumen" id="resumenPedidos"></div>
@@ -874,6 +884,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       }
     }
     editando = null;
+    $("listoFicha").textContent = "Listo";
     $("ficha").classList.remove("abierta"); $("fondo").classList.remove("abierto");
     $("ficha").setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -1106,7 +1117,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
   $("fichaCuerpo").addEventListener("click", function (e) {
     var b = e.target.closest("button");
-    if (!b || !editando) return;
+    if (!b || !editando || editando.tipo === "pedido") return;
 
     if (editando.tipo === "categoria") {
       var gi = indiceCat(editando.gid), g = grupos[gi];
@@ -1352,14 +1363,15 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     $("listaPedidos").innerHTML = lista.length ? lista.map(function (p) {
       var est = p.estado || "nuevo";
       return '<div class="pedido-fila">' +
-        '<div class="cod">' + esc(p.codigo) + '<small>' + esc(fechaLima(p.fecha)) + '</small>' + clienteHTML(p.cliente) + '</div>' +
+        '<div class="cod">' + esc(p.codigo) + (p.manual ? ' <span class="pildora p-neutro">Manual</span>' : "") + '<small>' + esc(fechaLima(p.fecha)) + '</small>' + clienteHTML(p.cliente) + '</div>' +
         '<ul>' + p.items.map(function (i) { return '<li><b>' + i.q + '×</b> ' + esc(i.n) + (i.v ? ' <span>(' + esc(i.v) + ')</span>' : "") + '</li>'; }).join("") + '</ul>' +
         '<div class="monto">' + soles(p.total) + '</div>' +
         '<select class="estado-pedido e-' + est + '" data-codigo="' + esc(p.codigo) + '" aria-label="Estado del pedido ' + esc(p.codigo) + '">' +
           [["nuevo", "Por confirmar"], ["vendido", "Vendido"], ["no-concretado", "No concretado"]].map(function (o) {
             return '<option value="' + o[0] + '"' + (o[0] === est ? " selected" : "") + '>' + o[1] + '</option>';
           }).join("") +
-        '</select></div>';
+        '</select>' +
+        '<button type="button" class="borrar-pedido" data-borrar="' + esc(p.codigo) + '" aria-label="Eliminar pedido ' + esc(p.codigo) + '" title="Eliminar pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button></div>';
     }).join("") : '<div class="vacio">' + (pedidos.length ? "No hay pedidos con ese filtro." : "Todavía no hay pedidos en " + nombreMes(mesPedidos) + ".<br>Aparecerán aquí cuando un cliente pulse \u201cPedir por WhatsApp\u201d.") + '</div>';
 
     var conteo = {};
@@ -1385,6 +1397,110 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       pedidos = r.pedidos; pintarPedidos();
       toast(estado === "vendido" ? "Pedido " + codigo + " marcado como vendido." : "Estado actualizado.", "ok");
     }).catch(function (err) { toast("No se pudo cambiar: " + err.message, "mal"); pintarPedidos(); });
+  });
+
+  // ---------- eliminar pedido (con confirmación) ----------
+  $("listaPedidos").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-borrar]");
+    if (!b) return;
+    var codigo = b.getAttribute("data-borrar"), p = pedidos.filter(function (x) { return x.codigo === codigo; })[0];
+    var detalle = p ? "\n\n" + (p.cliente && p.cliente.nombre ? p.cliente.nombre + " · " : "") + soles(p.total) : "";
+    if (!confirm("¿Eliminar el pedido " + codigo + "?" + detalle + "\n\nEsta acción no se puede deshacer.")) return;
+    b.disabled = true;
+    api({ accion: "borrarPedido", mes: mesPedidos, codigo: codigo }).then(function (r) {
+      pedidos = r.pedidos; pintarPedidos();
+      toast("Pedido " + codigo + " eliminado.", "ok");
+    }).catch(function (err) { toast("No se pudo eliminar: " + err.message, "mal"); b.disabled = false; });
+  });
+
+  // ---------- nuevo pedido manual ----------
+  var npItems = [];
+  function hoyLima() {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function todosLosProductos() {
+    var lista = [];
+    grupos.forEach(function (g) { g.items.forEach(function (it) { if ((it.n || "").trim() && it.p > 0) lista.push({ it: it, g: g }); }); });
+    return lista;
+  }
+  function productoPorId(id) { var r = buscar(id); return r.it; }
+  function opcionesProductos(sel) {
+    return '<option value="">Elige un producto…</option>' + grupos.map(function (g) {
+      var its = g.items.filter(function (it) { return (it.n || "").trim() && it.p > 0; });
+      if (!its.length) return "";
+      return '<optgroup label="' + esc(g.nombre) + '">' + its.map(function (it) {
+        return '<option value="' + esc(it.id) + '"' + (it.id === sel ? " selected" : "") + '>' + esc(it.n) + ' · ' + soles(it.p) + '</option>';
+      }).join("") + '</optgroup>';
+    }).join("");
+  }
+  function npTotal() { return npItems.reduce(function (s, x) { var it = productoPorId(x.id); return s + (it ? it.p * x.q : 0); }, 0); }
+  function pintarNuevoPedido() {
+    $("fichaTitulo").textContent = "Nuevo pedido";
+    $("fichaCuerpo").innerHTML =
+      '<div class="tarjeta"><div class="dos">' +
+        '<div><label for="npFecha">Fecha</label><input type="date" id="npFecha" value="' + hoyLima() + '"></div>' +
+        '<div><label for="npEstado">Estado</label><select id="npEstado"><option value="vendido">Vendido</option><option value="nuevo">Por confirmar</option><option value="no-concretado">No concretado</option></select></div>' +
+      '</div></div>' +
+      '<div class="tarjeta"><span class="etiqueta">Cliente</span>' +
+        '<div><label for="npNombre">Nombre</label><input id="npNombre" maxlength="60"></div>' +
+        '<div class="dos"><div><label for="npLugar">Distrito o ciudad</label><input id="npLugar" maxlength="60"></div>' +
+        '<div><label for="npPago">Pago</label><select id="npPago"><option value="">—</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option></select></div></div>' +
+        '<div><label for="npDireccion">Dirección (opcional)</label><input id="npDireccion" maxlength="120"></div>' +
+        '<div><label for="npNota">Nota (opcional)</label><input id="npNota" maxlength="200" placeholder="Ej. vendido por Instagram"></div>' +
+      '</div>' +
+      '<div class="tarjeta"><span class="etiqueta">Productos</span><div id="npLista" style="display:flex;flex-direction:column;gap:12px"></div>' +
+        '<button type="button" class="btn" id="npAgregar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar producto</button>' +
+        '<div class="np-total"><span class="etiqueta" style="margin:0">Total</span><b id="npTotal">S/ 0.00</b></div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-negro" id="npGuardar" style="padding:14px;font-size:16px">Guardar pedido</button>';
+    pintarItemsPedido();
+  }
+  function pintarItemsPedido() {
+    $("npLista").innerHTML = npItems.map(function (x, i) {
+      var it = productoPorId(x.id), vs = it && it.v && it.v.length ? it.v : [];
+      return '<div class="np-item" data-i="' + i + '">' +
+        '<div><label>Producto</label><select data-np="id">' + opcionesProductos(x.id) + '</select></div>' +
+        '<div><label>Cant.</label><input type="number" min="1" max="99" data-np="q" value="' + x.q + '"></div>' +
+        '<button type="button" class="borrar-pedido" data-np-quitar="' + i + '" aria-label="Quitar producto">×</button>' +
+        (vs.length ? '<div class="np-var"><label>' + esc(it.vt || "Opción") + '</label><select data-np="v"><option value="">Elige…</option>' + vs.map(function (v) { return '<option' + (v === x.v ? " selected" : "") + '>' + esc(v) + '</option>'; }).join("") + '</select></div>' : "") +
+      '</div>';
+    }).join("") || '<p class="ayuda-campo" style="margin:0">Todavía no agregaste productos.</p>';
+    $("npTotal").textContent = soles(npTotal());
+  }
+  $("nuevoPedido").addEventListener("click", function () {
+    npItems = [{ id: "", v: "", q: 1 }];
+    editando = { tipo: "pedido" };
+    pintarNuevoPedido();
+    $("listoFicha").textContent = "Cancelar";
+    abrirFicha();
+  });
+  $("fichaCuerpo").addEventListener("change", function (e) {
+    if (!editando || editando.tipo !== "pedido") return;
+    var fila = e.target.closest(".np-item"); if (!fila) return;
+    var x = npItems[+fila.getAttribute("data-i")], campo = e.target.getAttribute("data-np");
+    if (campo === "id") { x.id = e.target.value; x.v = ""; pintarItemsPedido(); }
+    else if (campo === "v") x.v = e.target.value;
+    else if (campo === "q") { x.q = Math.max(1, Math.min(99, parseInt(e.target.value, 10) || 1)); e.target.value = x.q; $("npTotal").textContent = soles(npTotal()); }
+  });
+  $("fichaCuerpo").addEventListener("click", function (e) {
+    if (!editando || editando.tipo !== "pedido") return;
+    var quitar = e.target.closest("[data-np-quitar]");
+    if (quitar) { npItems.splice(+quitar.getAttribute("data-np-quitar"), 1); pintarItemsPedido(); return; }
+    if (e.target.closest("#npAgregar")) { npItems.push({ id: "", v: "", q: 1 }); pintarItemsPedido(); return; }
+    if (!e.target.closest("#npGuardar")) return;
+    var items = npItems.filter(function (x) { return x.id; });
+    if (!items.length) { toast("Agrega al menos un producto.", "mal"); return; }
+    var sinOpcion = items.filter(function (x) { var it = productoPorId(x.id); return it && it.v && it.v.length && !x.v; })[0];
+    if (sinOpcion) { toast('Elige la opción de "' + productoPorId(sinOpcion.id).n + '".', "mal"); return; }
+    var boton = $("npGuardar"); boton.disabled = true; boton.textContent = "Guardando...";
+    api({
+      accion: "nuevoPedido", fecha: $("npFecha").value, estado: $("npEstado").value, items: items,
+      cliente: { nombre: $("npNombre").value, lugar: $("npLugar").value, direccion: $("npDireccion").value, pago: $("npPago").value, nota: $("npNota").value }
+    }).then(function (r) {
+      cerrarFicha();
+      if (r.mes === mesPedidos) { pedidos = r.pedidos; pintarPedidos(); } else cargarPedidos(r.mes, true);
+      toast("Pedido " + r.pedido.codigo + " agregado.", "ok");
+    }).catch(function (err) { toast("No se pudo guardar: " + err.message, "mal"); boton.disabled = false; boton.textContent = "Guardar pedido"; });
   });
 
   // ---------- publicar ----------

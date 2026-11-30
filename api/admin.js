@@ -3,6 +3,7 @@ const { claveCorrecta } = require("./_auth");
 const { RUTA_CATALOGO, RUTA_TEXTOS, guardar, list } = require("./_blob");
 const { limpiarTextos } = require("./_textos");
 const { ESTADOS, mesDe, leerMes, modificarMes } = require("./_pedidos");
+const { catalogo } = require("./_catalogo");
 
 const intentos = new Map(); // freno simple contra adivinar la contraseña
 
@@ -99,6 +100,52 @@ module.exports = async function handler(req, res) {
         meses = Array.from(new Set(blobs.map((b) => (b.pathname.match(/^pedidos\/(\d{4}-\d{2})\.json$/) || [])[1]).filter(Boolean).concat(mesDe(new Date()), mes))).sort().reverse();
       }
       return responder(res, 200, { mes, meses, pedidos });
+    }
+
+    if (body.accion === "borrarPedido") {
+      let encontrado = false;
+      const pedidos = await modificarMes(String(body.mes || ""), (lista) => lista.filter((p) => {
+        if (p.codigo !== body.codigo) return true;
+        encontrado = true; return false;
+      }));
+      if (!encontrado) return responder(res, 404, { error: "Pedido no encontrado." });
+      return responder(res, 200, { ok: true, pedidos });
+    }
+
+    if (body.accion === "nuevoPedido") {
+      // productos y precios desde el catálogo del servidor
+      const indice = {};
+      (await catalogo(req)).forEach((g) => (g.items || []).forEach((it) => { indice[it.id] = it; }));
+      const items = [];
+      for (const x of (Array.isArray(body.items) ? body.items.slice(0, 60) : [])) {
+        const it = indice[x && x.id], q = Math.floor(Number(x && x.q));
+        if (!it || !(q >= 1 && q <= 99)) continue;
+        const opciones = Array.isArray(it.v) ? it.v : [];
+        const v = typeof x.v === "string" && opciones.includes(x.v) ? x.v : "";
+        if (opciones.length && !v) return responder(res, 400, { error: `Elige la opción de "${it.n}".` });
+        items.push({ id: it.id, n: it.n, v, q, p: it.p });
+      }
+      if (!items.length) return responder(res, 400, { error: "Agrega al menos un producto." });
+      const c = body.cliente && typeof body.cliente === "object" ? body.cliente : {};
+      const texto = (v, max) => String(typeof v === "string" ? v : "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+      const cliente = {
+        nombre: texto(c.nombre, 60), lugar: texto(c.lugar, 60), direccion: texto(c.direccion, 120),
+        pago: ["Yape", "Plin", "Transferencia", "Efectivo"].includes(c.pago) ? c.pago : "", nota: texto(c.nota, 200)
+      };
+      // fecha elegida (AAAA-MM-DD, hora de Lima al mediodía) o ahora
+      const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? new Date(body.fecha + "T12:00:00-05:00") : new Date();
+      if (isNaN(fecha.getTime())) return responder(res, 400, { error: "Fecha inválida." });
+      const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let codigo = "LF-M";
+      for (let i = 0; i < 4; i++) codigo += letras[Math.floor(Math.random() * letras.length)];
+      const pedido = {
+        codigo, fecha: fecha.toISOString(), cliente, items, manual: true,
+        total: items.reduce((s, i) => s + i.p * i.q, 0),
+        estado: ESTADOS.includes(body.estado) ? body.estado : "vendido"
+      };
+      const mes = mesDe(fecha);
+      const pedidos = await modificarMes(mes, (lista) => lista.concat(pedido));
+      return responder(res, 200, { ok: true, mes, pedido, pedidos });
     }
 
     if (body.accion === "estadoPedido") {
