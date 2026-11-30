@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#08090b">
 <title>Panel LoveFit</title>
-<link rel="icon" href="../fotos/favicon.png">
+<link rel="icon" data-favicon href="../fotos/favicon.png">
 <script>
   (function () {
     var t = null;
@@ -382,7 +382,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <section class="login" id="vistaLogin">
   <form class="login-card" id="formLogin">
-    <div class="logo-login"><img src="../fotos/logo.png" alt="Love Fit Perú"></div>
+    <div class="logo-login"><img data-logo src="../fotos/logo.png" alt="Love Fit Perú"></div>
     <h1>Panel LoveFit</h1>
     <p>Edita productos, precios, fotos y categorías de la tienda.</p>
     <div class="campo">
@@ -405,7 +405,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <header class="top">
     <div class="top-in">
       <div class="marca">
-        <img src="../fotos/logo.png" alt="">
+        <img data-logo src="../fotos/logo.png" alt="">
         <h1>Panel <span>LoveFit</span></h1>
       </div>
       <nav class="pestanas" aria-label="Secciones del panel">
@@ -697,6 +697,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     }).then(function () {
       grupos = JSON.parse(JSON.stringify(window.LOVEFIT_GRUPOS));
       textosGuardados = Object.assign({}, window.LOVEFIT_TEXTOS || {});
+      aplicarLogoPanel(textosGuardados.logo);
       fijarOriginal();
       fotosPendientes = {}; extrasPendientes = {}; nuevos = {}; catsNuevas = {};
       pintarTodo();
@@ -1219,6 +1220,22 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     });
   }
 
+  // ---------- logo del panel = logo elegido para la tienda ----------
+  var LOGO_VALIDO = /^(\/api\/foto\?p=fotos%2F[A-Za-z0-9._%-]+|fotos\/[A-Za-z0-9._-]+)$/;
+  function aplicarLogoPanel(v) {
+    var ok = typeof v === "string" && LOGO_VALIDO.test(v);
+    var src = ok ? (v.charAt(0) === "/" ? v : "../" + v) : "../fotos/logo.png";
+    document.querySelectorAll("[data-logo]").forEach(function (i) { i.src = src; });
+    if (ok) document.querySelectorAll("[data-favicon]").forEach(function (l) { l.href = src; });
+    try { if (ok) localStorage.setItem("lovefit-logo", v); else localStorage.removeItem("lovefit-logo"); } catch (e) {}
+  }
+  try { var logoRecordado = localStorage.getItem("lovefit-logo"); if (logoRecordado) aplicarLogoPanel(logoRecordado); } catch (e) {}
+  // y se confirma con el logo vigente de la tienda (sirve también en el login)
+  fetch("/api/productos?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+    var m = /window.LOVEFIT_TEXTOS = ({.*});/.exec(txt || "");
+    if (m) aplicarLogoPanel(JSON.parse(m[1]).logo);
+  }).catch(function () {});
+
   // ---------- textos de la tienda ----------
   var TEXTOS_ORIGINALES = {
     heroLinea1: "Tierno", heroLinea2: "por fuera.", heroLinea3: "Mamado", heroLinea4: "por dentro.",
@@ -1330,6 +1347,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     }
     subir.then(function () { return api({ accion: "textos", textos: textos }); }).then(function (r) {
       textosGuardados = r.textos || textos;
+      aplicarLogoPanel(textosGuardados.logo);
       imagenPendiente = null; logoPendiente = null;
       pintarTextos();
       toast("¡Guardado! La tienda lo muestra en menos de un minuto.", "ok");
