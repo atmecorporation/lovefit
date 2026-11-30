@@ -484,6 +484,17 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     </div>
     <div class="textos-form">
       <div class="tarjeta">
+        <span class="etiqueta" style="color:var(--txt)">Logo</span>
+        <div class="foto-grande">
+          <img id="txLogoImg" src="" alt="Logo de la tienda" style="object-fit:contain;background:#08090b;padding:10px">
+          <div><p>Se usa en la cabecera, el pie, la pantalla de carga y el ícono de la pestaña. Ideal: PNG cuadrado con fondo transparente.</p>
+            <label class="btn" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5"/></svg>Cambiar logo<input type="file" accept="image/*" id="txLogoArchivo" style="display:none"></label>
+            <button type="button" class="btn" id="txLogoQuitar" style="margin-top:8px">Volver al original</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
         <span class="etiqueta" style="color:var(--txt)">Portada (inicio)</span>
         <div class="dos"><div><label for="txL1">Título · línea 1</label><input id="txL1" data-texto="heroLinea1" maxlength="30"><span class="contador" data-contador="txL1"></span></div><div><label for="txL2">Título · línea 2</label><input id="txL2" data-texto="heroLinea2" maxlength="30"><span class="contador" data-contador="txL2"></span></div></div>
         <div class="dos"><div><label for="txL3">Título · línea 3 (en rojo)</label><input id="txL3" data-texto="heroLinea3" maxlength="30"><span class="contador" data-contador="txL3"></span></div><div><label for="txL4">Título · línea 4</label><input id="txL4" data-texto="heroLinea4" maxlength="30"><span class="contador" data-contador="txL4"></span></div></div>
@@ -1225,7 +1236,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     redHistorias: "https://www.instagram.com/stories/highlights/18020682554735625/"
   };
   var IMAGEN_ORIGINAL = "fotos/hero-gym-logo-subtle-no-dumbbell.webp";
-  var textosGuardados = {}, imagenPendiente = null;
+  var textosGuardados = {}, imagenPendiente = null, logoPendiente = null;
+  var LOGO_ORIGINAL = "fotos/logo.png";
   function campoTexto(k) { return document.querySelector('#vistaTextos [data-texto="' + k + '"]'); }
   function rutaImagen(v) { return /^(https?:|\/|data:)/.test(v) ? v : "../" + v; }
   function pintarTextos() {
@@ -1237,6 +1249,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     imagenPendiente = null;
     $("txHeroImg").src = rutaImagen(textosGuardados.heroImagen || IMAGEN_ORIGINAL);
     $("txHeroImgQuitar").hidden = !textosGuardados.heroImagen;
+    logoPendiente = null;
+    $("txLogoImg").src = rutaImagen(textosGuardados.logo || LOGO_ORIGINAL);
+    $("txLogoQuitar").hidden = !textosGuardados.logo;
     previaTextos();
   }
   function previaTextos() {
@@ -1259,6 +1274,20 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       toast("Imagen lista. Pulsa Guardar todo para publicarla.", "ok");
     }).catch(function () { toast("No se pudo leer esa imagen.", "mal"); });
   });
+  $("txLogoArchivo").addEventListener("change", function () {
+    if (!this.files[0]) return;
+    procesarFoto(this.files[0]).then(function (f) {
+      logoPendiente = f;
+      $("txLogoImg").src = f.preview;
+      $("txLogoQuitar").hidden = false;
+      toast("Logo listo. Pulsa Guardar todo para publicarlo.", "ok");
+    }).catch(function () { toast("No se pudo leer esa imagen.", "mal"); });
+  });
+  $("txLogoQuitar").addEventListener("click", function () {
+    logoPendiente = "original";
+    $("txLogoImg").src = rutaImagen(LOGO_ORIGINAL);
+    this.hidden = true;
+  });
   $("txHeroImgQuitar").addEventListener("click", function () {
     imagenPendiente = "original";
     $("txHeroImg").src = rutaImagen(IMAGEN_ORIGINAL);
@@ -1269,6 +1298,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     imagenPendiente = "original";
     $("txHeroImg").src = rutaImagen(IMAGEN_ORIGINAL);
     $("txHeroImgQuitar").hidden = true;
+    logoPendiente = "original";
+    $("txLogoImg").src = rutaImagen(LOGO_ORIGINAL);
+    $("txLogoQuitar").hidden = true;
     previaTextos();
     toast("Todo vacío: al guardar se usará lo original.", "ok");
   });
@@ -1281,6 +1313,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     if (textos.whatsapp && !/^\d{9,15}$/.test(wa)) { toast("El número de WhatsApp debe tener solo números (9 o más).", "mal"); campoTexto("whatsapp").focus(); return; }
     textos.whatsapp = wa;
     textos.heroImagen = textosGuardados.heroImagen || "";
+    textos.logo = textosGuardados.logo || "";
     botones.forEach(function (b) { b.disabled = true; b.textContent = "Guardando..."; });
     var subir = Promise.resolve();
     if (imagenPendiente === "original") textos.heroImagen = "";
@@ -1288,9 +1321,16 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       subir = api({ accion: "foto", id: "portada", tipo: imagenPendiente.ext === "jpg" ? "image/jpeg" : "image/webp", base64: imagenPendiente.base64 })
         .then(function (r) { textos.heroImagen = r.url; });
     }
+    if (logoPendiente === "original") textos.logo = "";
+    else if (logoPendiente) {
+      var lp = logoPendiente;
+      subir = subir.then(function () {
+        return api({ accion: "foto", id: "logo", tipo: lp.ext === "jpg" ? "image/jpeg" : "image/webp", base64: lp.base64 }).then(function (r) { textos.logo = r.url; });
+      });
+    }
     subir.then(function () { return api({ accion: "textos", textos: textos }); }).then(function (r) {
       textosGuardados = r.textos || textos;
-      imagenPendiente = null;
+      imagenPendiente = null; logoPendiente = null;
       pintarTextos();
       toast("¡Guardado! La tienda lo muestra en menos de un minuto.", "ok");
     }).catch(function (e) { toast("No se pudo guardar: " + e.message, "mal"); })

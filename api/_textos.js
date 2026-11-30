@@ -5,7 +5,7 @@ const { RUTA_TEXTOS, leerTexto } = require("./_blob");
 const CAMPOS = {
   // portada
   heroLinea1: 30, heroLinea2: 30, heroLinea3: 30, heroLinea4: 30, heroTexto: 240, heroBoton1: 30,
-  heroBotonTexto: 40, heroBotonLink: 500, heroImagen: 200,
+  heroBotonTexto: 40, heroBotonLink: 500, heroImagen: 200, logo: 200,
   beneficio1Titulo: 20, beneficio1Texto: 40, beneficio2Titulo: 20, beneficio2Texto: 40, beneficio3Titulo: 20, beneficio3Texto: 40,
   // catálogo
   catalogoEtiqueta: 60, catalogoTitulo: 90, catalogoTexto: 300,
@@ -26,6 +26,7 @@ function limpiarTextos(t) {
   });
   ENLACES.forEach((k) => { if (limpio[k] && !enlaceOk(limpio[k])) delete limpio[k]; });
   if (limpio.heroImagen && !fotoOk(limpio.heroImagen)) delete limpio.heroImagen;
+  if (limpio.logo && !fotoOk(limpio.logo)) delete limpio.logo;
   if (limpio.whatsapp) {
     limpio.whatsapp = limpio.whatsapp.replace(/\D/g, "");
     if (/^9\d{8}$/.test(limpio.whatsapp)) limpio.whatsapp = "51" + limpio.whatsapp; // celular peruano sin código de país

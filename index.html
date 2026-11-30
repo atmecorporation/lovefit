@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Love Fit Perú</title>
-<link rel="icon" type="image/png" sizes="256x256" href="fotos/favicon.png?v=2">
-<link rel="shortcut icon" href="fotos/favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="256x256" data-favicon href="fotos/favicon.png?v=2">
+<link rel="shortcut icon" data-favicon href="fotos/favicon.png?v=2">
 <link rel="apple-touch-icon" href="fotos/favicon.png?v=2">
 <link rel="preload" as="image" href="fotos/hero-gym-logo-subtle-no-dumbbell.webp" fetchpriority="high">
 <meta name="description" content="Peluches mamados, llaveros, accesorios de mesa y pulseras para gymrats. Ediciones únicas con envíos a todo el Perú.">
@@ -29,16 +29,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css?v=20261130-34">
-<script src="app.js?v=20261130-9" defer></script>
+<script src="app.js?v=20261130-10" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Love Fit Perú","logo":"fotos/logo.png","sameAs":["https://www.instagram.com/love_fit_peru/","https://www.tiktok.com/@love.fit.pe","https://www.facebook.com/profile.php?id=61575625453404","https://www.youtube.com/@LoveFitPer%C3%BA"],"contactPoint":{"@type":"ContactPoint","telephone":"+51984391301","contactType":"customer service","areaServed":"PE","availableLanguage":"Spanish"}}
 </script>
 </head>
-<body><a class="skip-link" href="#catalogo">Ir al catálogo</a><div class="preloader" id="preloader" role="status" aria-label="Cargando Love Fit"><div class="preloader-inner"><div class="preloader-logo-wrap" id="preloaderLogo" aria-hidden="true"><img class="preloader-logo-base" src="fotos/logo.png" alt=""><img class="preloader-logo-fill" src="fotos/logo.png" alt=""><span class="preloader-progress-line"></span></div><div class="preloader-progress" id="preloaderProgress" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
+<body><a class="skip-link" href="#catalogo">Ir al catálogo</a><div class="preloader" id="preloader" role="status" aria-label="Cargando Love Fit"><div class="preloader-inner"><div class="preloader-logo-wrap" id="preloaderLogo" aria-hidden="true"><img class="preloader-logo-base" data-logo src="fotos/logo.png" alt=""><img class="preloader-logo-fill" data-logo src="fotos/logo.png" alt=""><span class="preloader-progress-line"></span></div><div class="preloader-progress" id="preloaderProgress" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
+<script>
+  // logo elegido en /admin (recordado de la visita anterior) para que la pantalla de carga no muestre el viejo
+  (function () {
+    try {
+      var l = localStorage.getItem("lovefit-logo");
+      if (l && new RegExp("^(\\/api\\/foto\\?p=fotos%2F[A-Za-z0-9._%-]+|fotos\\/[A-Za-z0-9._-]+)$").test(l)) document.querySelectorAll("[data-logo]").forEach(function (i) { i.src = l; });
+    } catch (e) {}
+  })();
+</script>
 
 <div class="envase">
   <header class="cabecera">
-    <a class="marca" href="#inicio"><img src="fotos/logo.png" alt="Love Fit Perú" width="56" height="56"><span>LOVE FIT<br><small>PERÚ</small></span></a>
+    <a class="marca" href="#inicio"><img data-logo src="fotos/logo.png" alt="Love Fit Perú" width="56" height="56"><span>LOVE FIT<br><small>PERÚ</small></span></a>
     <nav class="nav-principal" id="menuCategorias" aria-label="Categorías del catálogo">
       <div class="nav-grupo">
         <button class="nav-grupo-boton" type="button" aria-expanded="false" aria-controls="menuProductos">Productos <span aria-hidden="true">+</span></button>
@@ -173,7 +182,7 @@
   <footer class="pie">
     <div class="pie-grid">
       <div class="pie-marca">
-        <a class="footer-brand" href="#inicio"><img src="fotos/logo.png" alt="Love Fit Perú" width="58" height="58"><span>LOVE FIT<small>PERÚ</small></span></a>
+        <a class="footer-brand" href="#inicio"><img data-logo src="fotos/logo.png" alt="Love Fit Perú" width="58" height="58"><span>LOVE FIT<small>PERÚ</small></span></a>
         <p class="pie-tagline">Regalos con actitud para gente que entrena, colecciona y nunca salta el día de pierna.</p>
         <span class="pie-mantra">ENTRENA LA ACTITUD. REGALA LA ACTITUD.</span>
       </div>

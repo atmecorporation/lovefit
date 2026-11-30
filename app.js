@@ -691,6 +691,11 @@ function aplicarTextos() {
     var nuevo = 'url("' + t.heroImagen + '")';
     portada.style.setProperty("background-image", /url\(/.test(fondo) ? fondo.replace(/url\([^)]*\)\s*$/, nuevo) : nuevo, "important");
   }
+  // logo (cabecera, pie, pantalla de carga e ícono de la pestaña)
+  var logoOk = typeof t.logo === "string" && /^(\/api\/foto\?p=fotos%2F[A-Za-z0-9._%-]+|fotos\/[A-Za-z0-9._-]+)$/.test(t.logo);
+  try { if (logoOk) localStorage.setItem("lovefit-logo", t.logo); else localStorage.removeItem("lovefit-logo"); } catch (e) {}
+  document.querySelectorAll("[data-logo]").forEach(function (i) { i.src = logoOk ? t.logo : "fotos/logo.png"; });
+  if (logoOk) document.querySelectorAll("[data-favicon]").forEach(function (l) { l.href = t.logo; });
   // redes sociales (solo direcciones web)
   document.querySelectorAll("[data-red]").forEach(function (a) {
     var v = t[a.getAttribute("data-red")];
