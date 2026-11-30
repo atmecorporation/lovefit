@@ -2025,3 +2025,9 @@ body .social-icon svg .ico-punto{fill:currentColor;stroke:none}
 .flecha-ico{display:inline-block;width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 body .sociales b{display:inline-grid;place-items:center}
 body .sociales b .flecha-ico{width:14px;height:14px}
+
+/* ===== Flechas de botones como SVG (sin símbolos de texto que algunos celulares muestran como emoji) ===== */
+body .acciones .btn:first-child:after,body .acciones .btn-linea:after,body .nav-submenu a:after{content:""!important;display:inline-block;width:.95em;height:.95em;margin-left:8px;vertical-align:-.1em;line-height:1;font-size:inherit;background:currentColor;-webkit-mask:var(--flecha) center/contain no-repeat;mask:var(--flecha) center/contain no-repeat}
+body .acciones .btn:first-child:after{--flecha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+body .acciones .btn-linea:after,body .nav-submenu a:after{--flecha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E")}
+body .nav-submenu a:after{width:12px;height:12px;margin:0;top:50%;margin-top:-6px;background:#7f838c}
