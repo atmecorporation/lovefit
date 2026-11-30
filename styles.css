@@ -1925,3 +1925,8 @@ body .rack-prod:focus-visible img{box-shadow:0 0 0 2px var(--lime)}
   body .rack-items{padding-right:28px}
   body .rack-prod{flex-basis:124px!important}
 }
+/* Pedidos reales: el párrafo termina alineado con el borde derecho de las tarjetas */
+@media(min-width:861px){
+  body .referencias .referencias-cabeza{align-items:end}
+  body .referencias .referencias-cabeza p{justify-self:end;max-width:400px!important;margin:0 0 6px!important}
+}
