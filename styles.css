@@ -1975,3 +1975,6 @@ body .pie .pie-bottom{padding-top:16px!important}
 .preloader-logo-fill{filter:none!important}
 .preloader-logo-wrap{overflow:visible!important}
 .preloader-logo-wrap::before{content:"";position:absolute;inset:-30%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#ef382f40 0%,#ef382f14 40%,transparent 70%);pointer-events:none}
+/* logo oficial en el botón de pago */
+.de-pagos .pago-logo{display:block;height:32px;width:auto}
+.de-pagos .pago-logo[alt="Yape"]{height:36px}
