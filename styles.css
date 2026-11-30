@@ -1970,3 +1970,8 @@ body .pie .pie-bottom{padding-top:16px!important}
 .pago-ico{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:6px;color:#fff;font:800 15px/1 Arial,Helvetica,sans-serif;font-style:normal;letter-spacing:-.02em;box-shadow:0 1px 3px #0006;padding-bottom:2px}
 .pago-yape{background:#742284}
 .pago-plin{background:linear-gradient(135deg,#00c2d6,#0a8fd6)}
+
+/* Pantalla de carga: sin resplandor recortado en cuadrado; un brillo redondo y suave detrás del logo */
+.preloader-logo-fill{filter:none!important}
+.preloader-logo-wrap{overflow:visible!important}
+.preloader-logo-wrap::before{content:"";position:absolute;inset:-30%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#ef382f40 0%,#ef382f14 40%,transparent 70%);pointer-events:none}
