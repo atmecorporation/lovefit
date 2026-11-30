@@ -1964,3 +1964,9 @@ body .pie .pie-bottom{padding-top:16px!important}
   body .pie .pie-cta .btn,body .pie .pie-bottom .volver-arriba{display:flex!important;width:auto!important;align-self:stretch!important;justify-content:center!important;min-width:0!important}
   body .pie .pie-bottom p{max-width:none!important}
 }
+
+/* Botones de pago: insignia con el color de cada marca (Transferencia sin insignia) */
+.de-pagos span{display:flex!important;align-items:center;justify-content:center;gap:8px}
+.pago-ico{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:6px;color:#fff;font:800 15px/1 Arial,Helvetica,sans-serif;font-style:normal;letter-spacing:-.02em;box-shadow:0 1px 3px #0006;padding-bottom:2px}
+.pago-yape{background:#742284}
+.pago-plin{background:linear-gradient(135deg,#00c2d6,#0a8fd6)}
