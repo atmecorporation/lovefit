@@ -2015,3 +2015,13 @@ body .pie .pie-bottom{padding-top:16px!important}
   .pie-politicas{gap:8px 14px}
 }
 @media(prefers-reduced-motion:reduce){.politicas,.politicas-fondo{transition:none}}
+
+
+/* ===== ICONOS SVG REALES (redes del pie y flechas) ===== */
+body .social-icon{display:inline-grid!important;place-items:center;width:22px!important;height:22px!important;border:0!important;border-radius:0!important;background:none!important}
+body .social-icon svg{width:20px;height:20px;fill:currentColor}
+body .social-icon svg.ico-trazo{fill:none;stroke:currentColor;stroke-width:2}
+body .social-icon svg .ico-punto{fill:currentColor;stroke:none}
+.flecha-ico{display:inline-block;width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body .sociales b{display:inline-grid;place-items:center}
+body .sociales b .flecha-ico{width:14px;height:14px}
