@@ -1901,3 +1901,8 @@ body .rack-fila .plato{margin:0 calc((94px - var(--d)) / 2)!important;background
 }
 /* al pasar el mouse la tarjeta de Instagram mantiene su foto (anula el degradado del diseño anterior) */
 body .referencia-card--instagram:hover,body .referencia-card--instagram:focus-visible,body .referencia-card:hover,body .referencia-card:focus-visible{background:#111 var(--foto) var(--pos,center)/cover no-repeat!important}
+/* mini tarjetas del presupuesto: al pasar el mouse no se pinta el recuadro (anula el estilo de los botones anteriores) */
+body .rack-items .rack-prod:hover,body .rack-items .rack-prod:focus-visible{background:none!important;border-color:transparent!important;color:var(--tiza)!important;transform:none!important;box-shadow:none!important}
+body .rack-items .rack-prod:hover span,body .rack-items .rack-prod:focus-visible span{color:var(--tiza)}
+body .rack-items .rack-prod:hover b,body .rack-items .rack-prod:focus-visible b{color:var(--lime)}
+body .rack-items .rack-prod:hover img{transform:translateY(-3px)}
