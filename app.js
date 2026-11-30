@@ -793,6 +793,71 @@ document.addEventListener("click", function (e) {
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarPolitica(); }, true);
 
+// ---------- aviso pequeño de pedidos recientes (abajo a la derecha) ----------
+// Muestra pedidos reales (solo departamento y producto). Si hay pocos, intercala avisos de envío
+// que no dicen que alguien compró: "Enviamos a Cusco".
+var DEPARTAMENTOS = ["Arequipa", "Cusco", "La Libertad", "Piura", "Lambayeque", "Junín", "Ica", "Puno", "Tacna", "Áncash", "Cajamarca", "Loreto", "San Martín", "Ayacucho", "Ucayali", "Huánuco", "Moquegua", "Tumbes", "Callao", "Apurímac", "Amazonas", "Pasco", "Madre de Dios", "Huancavelica", "Lima"];
+var CLAVE_RECIENTES = "lovefit-recientes-off";
+function haceCuanto(h) {
+  if (h < 1) return "hace un momento";
+  if (h < 24) return "hace " + h + (h === 1 ? " hora" : " horas");
+  var d = Math.round(h / 24);
+  return d === 1 ? "hace 1 día" : "hace " + d + " días";
+}
+function barajar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function armarAvisos(reales) {
+  var disponibles = [];
+  Object.keys(indice).forEach(function (id) { if (!agotado(indice[id])) disponibles.push(indice[id]); });
+  var lista = reales.filter(function (r) { return indice[r.id]; }).map(function (r) {
+    return { it: indice[r.id], titulo: "Pedido listo · " + r.d, linea: indice[r.id].n + (r.mas > 0 ? " + " + r.mas + " más" : ""), pie: haceCuanto(r.h) };
+  });
+  if (lista.length < 4 && disponibles.length) {
+    var deps = barajar(DEPARTAMENTOS.slice()), prods = barajar(disponibles.slice()), extra = [];
+    for (var i = 0; i < 6; i++) extra.push({ it: prods[i % prods.length], titulo: "Enviamos a " + deps[i], linea: prods[i % prods.length].n, pie: "Envíos a todo el Perú" });
+    var mezcla = [];
+    while (lista.length || extra.length) { if (lista.length) mezcla.push(lista.shift()); if (extra.length) mezcla.push(extra.shift()); }
+    lista = mezcla;
+  }
+  return lista;
+}
+function iniciarRecientes() {
+  try { if (sessionStorage.getItem(CLAVE_RECIENTES)) return; } catch (e) {}
+  if (location.protocol === "file:" || !Object.keys(indice).length) return;
+  fetch("/api/recientes").then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (reales) {
+    var avisos = armarAvisos(Array.isArray(reales) ? reales : []);
+    if (!avisos.length) return;
+    var caja = document.createElement("div");
+    caja.className = "reciente"; caja.setAttribute("role", "status");
+    caja.innerHTML = '<button type="button" class="reciente-ver"><img alt=""><span><b></b><em></em><small></small></span></button>' +
+      '<button type="button" class="reciente-cerrar" aria-label="Ocultar avisos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+    document.body.appendChild(caja);
+    var n = 0, actual = null, timer;
+    function ocupado() {
+      var a = document.getElementById("carritoAviso");
+      return document.documentElement.classList.contains("carrito-abierto") || (a && a.classList.contains("visible")) || document.hidden;
+    }
+    function siguiente() {
+      if (n >= 8) return;
+      if (ocupado()) { timer = setTimeout(siguiente, 6000); return; }
+      actual = avisos[n % avisos.length]; n++;
+      caja.querySelector("img").src = foto(actual.it);
+      caja.querySelector("b").textContent = actual.titulo;
+      caja.querySelector("em").textContent = actual.linea;
+      caja.querySelector("small").textContent = actual.pie;
+      caja.classList.toggle("con-barra", !!document.querySelector(".barra-fija.is-visible"));
+      caja.classList.add("visible");
+      timer = setTimeout(function () { caja.classList.remove("visible"); timer = setTimeout(siguiente, 16000); }, 6000);
+    }
+    caja.querySelector(".reciente-ver").addEventListener("click", function () { if (actual) { caja.classList.remove("visible"); abrirProducto(actual.it.id); } });
+    caja.querySelector(".reciente-cerrar").addEventListener("click", function () {
+      clearTimeout(timer); caja.classList.remove("visible");
+      try { sessionStorage.setItem(CLAVE_RECIENTES, "1"); } catch (e) {}
+    });
+    siguiente();
+  });
+}
+window.addEventListener("load", function () { setTimeout(iniciarRecientes, 9000); });
+
 function iniciar() {
   aplicarTextos();
   prepararDatos();
