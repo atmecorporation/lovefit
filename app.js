@@ -514,7 +514,7 @@ function pintar() {
     : "Pasa los S/129 y te llevas una portaproteína gratis.";
   var pedidoBoton = document.getElementById("waPedido");
   if (pedidoBoton) {
-    pedidoBoton.innerHTML = claves.length ? '<svg class="wa-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/></svg>Pedir por WhatsApp' : "Ir al catálogo";
+    pedidoBoton.innerHTML = claves.length ? '<svg class="wa-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/></svg>Enviar pedido' : "Ir al catálogo";
     pedidoBoton.href = claves.length ? wa : "#catalogo";
     pedidoBoton.target = claves.length ? "_blank" : "_self";
   }
