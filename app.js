@@ -726,7 +726,7 @@ var POLITICAS = {
   },
   "cambios": {
     "titulo": "Cambios y devoluciones",
-    "texto": "Revisa tu pedido apenas lo recibas.\n• Si llega dañado o no es lo que pediste, escríbenos por WhatsApp dentro de las 48 horas con fotos del producto y del empaque.\n• Cambiamos el producto si llegó con fallas o si nos equivocamos en tu pedido, sin costo para ti.\n• Para cambios por otro motivo, el producto debe estar sin uso y en su empaque original. El costo del envío corre por tu cuenta.\n• Las ediciones únicas no tienen cambio, salvo que lleguen con fallas.\nSi no tenemos un producto para el cambio, te devolvemos el dinero por el mismo medio de pago."
+    "texto": "Revisa tu pedido apenas lo recibas.\n• Si llega dañado o no es lo que pediste, escríbenos por WhatsApp dentro de las 48 horas con fotos del producto y del empaque.\n• Cambiamos el producto si llegó con fallas o si nos equivocamos en tu pedido, sin costo para ti.\n• Para cambios por otro motivo, el producto debe estar sin uso y en su empaque original. El costo del envío corre por tu cuenta.\n• Las ediciones únicas no tienen cambio, salvo que lleguen con fallas."
   },
   "pagos": {
     "titulo": "Pagos",
