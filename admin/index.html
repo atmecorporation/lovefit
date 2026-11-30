@@ -1217,9 +1217,20 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       r.g.items.splice(r.i, 1); r.g.items.splice(k, 0, r.it);
       pintarFichaProducto(); pintarLista(); actualizarEstado();
     } else if (b.id === "fBorrar") {
-      if (!confirm('¿Eliminar "' + (r.it.n || "este producto") + '"? Se quitará de la tienda al publicar.')) return;
-      r.g.items.splice(r.i, 1); delete fotosPendientes[r.it.id]; delete nuevos[r.it.id]; soltarExtras(r.it.fs);
-      editando = null; cerrarFicha();
+      var idBorrar = r.it.id;
+      confirmar({
+        titulo: "Eliminar producto",
+        texto: "Se quitará de la tienda cuando pulses Publicar. Hasta entonces puedes descartar los cambios.",
+        detalle: (r.it.n || "Producto sin nombre") + " · " + soles(r.it.p) + " · " + r.g.nombre,
+        boton: "Eliminar"
+      }).then(function (ok) {
+        if (!ok) return;
+        var x = buscar(idBorrar);   // se vuelve a buscar por si algo cambió mientras se confirmaba
+        if (!x.it) return;
+        x.g.items.splice(x.i, 1); delete fotosPendientes[x.it.id]; delete nuevos[x.it.id]; soltarExtras(x.it.fs);
+        editando = null; cerrarFicha();
+        toast('"' + (x.it.n || "Producto") + '" eliminado. Pulsa Publicar para aplicarlo en la tienda.', "ok");
+      });
     }
   });
 
