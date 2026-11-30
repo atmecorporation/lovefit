@@ -1906,3 +1906,22 @@ body .rack-items .rack-prod:hover,body .rack-items .rack-prod:focus-visible{back
 body .rack-items .rack-prod:hover span,body .rack-items .rack-prod:focus-visible span{color:var(--tiza)}
 body .rack-items .rack-prod:hover b,body .rack-items .rack-prod:focus-visible b{color:var(--lime)}
 body .rack-items .rack-prod:hover img{transform:translateY(-3px)}
+
+/* Presupuesto: pulido final */
+body .rack-fila{grid-template-columns:170px minmax(0,1fr)!important;gap:20px!important;padding:20px 0 20px 22px!important}
+body .rack-cab{flex-direction:column;align-items:flex-start;gap:12px}
+body .rack-fila .plato{margin:0!important}
+body .rack-fila h3{font-size:24px!important;line-height:1!important}
+body .rack-fila .rango{margin-top:5px}
+body .rack-items{gap:14px!important;padding:2px 40px 4px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 60px),transparent)}
+body .rack-prod{flex-basis:148px!important;gap:3px!important}
+body .rack-prod img{margin-bottom:6px;border-radius:12px}
+body .rack-prod span{min-height:0;font-size:14px}
+body .rack-prod:focus-visible{outline:none!important}
+body .rack-prod:focus-visible img{box-shadow:0 0 0 2px var(--lime)}
+@media(max-width:860px){
+  body .rack-fila{grid-template-columns:minmax(0,1fr)!important;padding:16px 0 16px 16px!important}
+  body .rack-cab{flex-direction:row;align-items:center}
+  body .rack-items{padding-right:28px}
+  body .rack-prod{flex-basis:124px!important}
+}
