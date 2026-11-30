@@ -1899,3 +1899,5 @@ body .rack-fila .plato{margin:0 calc((94px - var(--d)) / 2)!important;background
   body .rack-fila[data-disco="4"]{--d:70px}
   body .rack-fila .plato{margin:0 calc((70px - var(--d)) / 2)!important}
 }
+/* al pasar el mouse la tarjeta de Instagram mantiene su foto (anula el degradado del diseño anterior) */
+body .referencia-card--instagram:hover,body .referencia-card--instagram:focus-visible,body .referencia-card:hover,body .referencia-card:focus-visible{background:#111 var(--foto) var(--pos,center)/cover no-repeat!important}
