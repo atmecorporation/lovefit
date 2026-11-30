@@ -469,22 +469,55 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="ped-cab">
       <div>
         <h2>Textos de la tienda</h2>
-        <p>El bloque que aparece arriba del catálogo. Si dejas un campo vacío, se usa el texto original.</p>
+        <p>Portada, catálogo, redes y WhatsApp. Si dejas un campo vacío, se usa lo original (se ve en gris dentro del campo).</p>
       </div>
+      <button type="button" class="btn btn-negro" id="txGuardarArriba">Guardar todo</button>
     </div>
-    <div class="tarjeta textos-form">
-      <div><label for="txEtiqueta">Etiqueta pequeña</label><input id="txEtiqueta" data-texto="catalogoEtiqueta" maxlength="60"><span class="contador" data-contador="txEtiqueta"></span></div>
-      <div><label for="txTitulo">Título</label><input id="txTitulo" data-texto="catalogoTitulo" maxlength="90"><span class="contador" data-contador="txTitulo"></span></div>
-      <div><label for="txTexto">Texto</label><textarea id="txTexto" data-texto="catalogoTexto" maxlength="300" rows="3"></textarea><span class="contador" data-contador="txTexto"></span></div>
-      <div style="border-top:1px solid var(--linea);padding-top:16px"><span class="etiqueta" style="color:var(--txt)">Botón del inicio</span><div class="ayuda-campo" style="margin:0 0 10px">El botón con borde junto a "Arma tu pedido", en la portada.</div></div>
-      <div><label for="txBotonTexto">Texto del botón</label><input id="txBotonTexto" data-texto="heroBotonTexto" maxlength="40"><span class="contador" data-contador="txBotonTexto"></span></div>
-      <div><label for="txBotonLink">Enlace del botón</label><input id="txBotonLink" data-texto="heroBotonLink" maxlength="500" inputmode="url" placeholder="https://..."><div class="ayuda-campo" id="txBotonAviso">Debe empezar con https:// (por ejemplo el enlace de Google Drive del catálogo).</div></div>
-      <div><span class="etiqueta">Así se verá</span>
-        <div class="vista-previa"><small id="vpEtiqueta"></small><h3 id="vpTitulo"></h3><p id="vpTexto"></p></div>
+    <div class="textos-form">
+      <div class="tarjeta">
+        <span class="etiqueta" style="color:var(--txt)">Portada (inicio)</span>
+        <div class="dos"><div><label for="txL1">Título · línea 1</label><input id="txL1" data-texto="heroLinea1" maxlength="30"><span class="contador" data-contador="txL1"></span></div><div><label for="txL2">Título · línea 2</label><input id="txL2" data-texto="heroLinea2" maxlength="30"><span class="contador" data-contador="txL2"></span></div></div>
+        <div class="dos"><div><label for="txL3">Título · línea 3 (en rojo)</label><input id="txL3" data-texto="heroLinea3" maxlength="30"><span class="contador" data-contador="txL3"></span></div><div><label for="txL4">Título · línea 4</label><input id="txL4" data-texto="heroLinea4" maxlength="30"><span class="contador" data-contador="txL4"></span></div></div>
+        <div><label for="txHeroTexto">Texto debajo del título</label><textarea id="txHeroTexto" data-texto="heroTexto" maxlength="240" rows="3"></textarea><span class="contador" data-contador="txHeroTexto"></span></div>
+        <div class="dos"><div><label for="txBoton1">Botón principal (lleva al catálogo)</label><input id="txBoton1" data-texto="heroBoton1" maxlength="30"><span class="contador" data-contador="txBoton1"></span></div><div><label for="txBotonTexto">Botón con borde · texto</label><input id="txBotonTexto" data-texto="heroBotonTexto" maxlength="40"><span class="contador" data-contador="txBotonTexto"></span></div></div>
+        <div><label for="txBotonLink">Botón con borde · enlace</label><input id="txBotonLink" data-texto="heroBotonLink" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div>
+        <div><span class="etiqueta">Beneficios (01 · 02 · 03)</span>
+          <div class="dos"><div><label for="txB1t">01 · título</label><input id="txB1t" data-texto="beneficio1Titulo" maxlength="20"><span class="contador" data-contador="txB1t"></span></div><div><label for="txB1x">01 · texto</label><input id="txB1x" data-texto="beneficio1Texto" maxlength="40"><span class="contador" data-contador="txB1x"></span></div></div>
+          <div class="dos"><div><label for="txB2t">02 · título</label><input id="txB2t" data-texto="beneficio2Titulo" maxlength="20"><span class="contador" data-contador="txB2t"></span></div><div><label for="txB2x">02 · texto</label><input id="txB2x" data-texto="beneficio2Texto" maxlength="40"><span class="contador" data-contador="txB2x"></span></div></div>
+          <div class="dos"><div><label for="txB3t">03 · título</label><input id="txB3t" data-texto="beneficio3Titulo" maxlength="20"><span class="contador" data-contador="txB3t"></span></div><div><label for="txB3x">03 · texto</label><input id="txB3x" data-texto="beneficio3Texto" maxlength="40"><span class="contador" data-contador="txB3x"></span></div></div>
+        </div>
+        <div><span class="etiqueta">Imagen de fondo</span>
+          <div class="foto-grande">
+            <img id="txHeroImg" src="" alt="Imagen de fondo de la portada">
+            <div><p>Se ve detrás del título, con un degradado oscuro encima para que el texto se lea. Ideal: horizontal, 1600 px de ancho o más.</p>
+              <label class="btn" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5"/></svg><span id="txHeroImgBoton">Cambiar imagen</span><input type="file" accept="image/*" id="txHeroArchivo"></label>
+              <button type="button" class="btn" id="txHeroImgQuitar" style="margin-top:8px">Volver a la original</button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <div class="tarjeta">
+        <span class="etiqueta" style="color:var(--txt)">Catálogo (bloque arriba de los productos)</span>
+        <div><label for="txEtiqueta">Etiqueta pequeña</label><input id="txEtiqueta" data-texto="catalogoEtiqueta" maxlength="60"><span class="contador" data-contador="txEtiqueta"></span></div>
+        <div><label for="txTitulo">Título</label><input id="txTitulo" data-texto="catalogoTitulo" maxlength="90"><span class="contador" data-contador="txTitulo"></span></div>
+        <div><label for="txTexto">Texto</label><textarea id="txTexto" data-texto="catalogoTexto" maxlength="300" rows="3"></textarea><span class="contador" data-contador="txTexto"></span></div>
+        <div><span class="etiqueta">Así se verá</span>
+          <div class="vista-previa"><small id="vpEtiqueta"></small><h3 id="vpTitulo"></h3><p id="vpTexto"></p></div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <span class="etiqueta" style="color:var(--txt)">Redes y contacto</span>
+        <div><label for="txWhatsapp">Número de WhatsApp</label><input id="txWhatsapp" data-texto="whatsapp" maxlength="15" inputmode="tel" placeholder="984391301"><div class="ayuda-campo">Solo números. Cambia todos los botones de WhatsApp, el mensaje del pedido y el número escrito en la página.</div></div>
+        <div class="dos"><div><label for="txIg">Instagram</label><input id="txIg" data-texto="redInstagram" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div><div><label for="txTk">TikTok</label><input id="txTk" data-texto="redTiktok" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div></div>
+        <div class="dos"><div><label for="txFb">Facebook</label><input id="txFb" data-texto="redFacebook" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div><div><label for="txYt">YouTube</label><input id="txYt" data-texto="redYoutube" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div></div>
+        <div><label for="txHist">Historias destacadas (tarjetas de Pedidos reales)</label><input id="txHist" data-texto="redHistorias" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div>
+      </div>
+
       <div class="textos-acciones">
-        <button type="button" class="btn" id="txRestaurar">Volver al texto original</button>
-        <button type="button" class="btn btn-negro" id="txGuardar">Guardar textos</button>
+        <button type="button" class="btn" id="txRestaurar">Volver todo a lo original</button>
+        <button type="button" class="btn btn-negro" id="txGuardar">Guardar todo</button>
       </div>
     </div>
   </section>
@@ -1166,20 +1199,33 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
   // ---------- textos de la tienda ----------
   var TEXTOS_ORIGINALES = {
+    heroLinea1: "Tierno", heroLinea2: "por fuera.", heroLinea3: "Mamado", heroLinea4: "por dentro.",
+    heroTexto: "El regalo perfecto para un gymrat: peluches mamados, llaveros de mancuernas y accesorios para llevar el gym al escritorio.",
+    heroBoton1: "Arma tu pedido", heroBotonTexto: "Ver catálogo noviembre",
+    heroBotonLink: "https://drive.google.com/file/d/1XsG1-MBqHF6Ev15bqmiJtPkK4m0kkQ7S/view",
+    beneficio1Titulo: "Envíos", beneficio1Texto: "a todo el Perú", beneficio2Titulo: "Ediciones", beneficio2Texto: "únicas",
+    beneficio3Titulo: "Regalo", beneficio3Texto: "en compras +S/129",
     catalogoEtiqueta: "Catálogo noviembre 2026",
     catalogoTitulo: "Carga la barra con lo que vas a regalar",
     catalogoTexto: "Cada producto que agregas suma un disco a tu barra. Cuando termines, tu pedido sale listo por WhatsApp.",
-    heroBotonTexto: "Ver catálogo noviembre",
-    heroBotonLink: "https://drive.google.com/file/d/1XsG1-MBqHF6Ev15bqmiJtPkK4m0kkQ7S/view"
+    whatsapp: "51984391301",
+    redInstagram: "https://www.instagram.com/love_fit_peru/", redTiktok: "https://www.tiktok.com/@love.fit.pe",
+    redFacebook: "https://www.facebook.com/profile.php?id=61575625453404", redYoutube: "https://www.youtube.com/@LoveFitPer%C3%BA",
+    redHistorias: "https://www.instagram.com/stories/highlights/18020682554735625/"
   };
-  var textosGuardados = {};
-  function campoTexto(k) { return document.querySelector('[data-texto="' + k + '"]'); }
+  var IMAGEN_ORIGINAL = "fotos/hero-gym-logo-subtle-no-dumbbell.webp";
+  var textosGuardados = {}, imagenPendiente = null;
+  function campoTexto(k) { return document.querySelector('#vistaTextos [data-texto="' + k + '"]'); }
+  function rutaImagen(v) { return /^(https?:|\/|data:)/.test(v) ? v : "../" + v; }
   function pintarTextos() {
     Object.keys(TEXTOS_ORIGINALES).forEach(function (k) {
-      var el = campoTexto(k);
+      var el = campoTexto(k); if (!el) return;
       el.value = textosGuardados[k] || "";
       el.placeholder = TEXTOS_ORIGINALES[k];
     });
+    imagenPendiente = null;
+    $("txHeroImg").src = rutaImagen(textosGuardados.heroImagen || IMAGEN_ORIGINAL);
+    $("txHeroImgQuitar").hidden = !textosGuardados.heroImagen;
     previaTextos();
   }
   function previaTextos() {
@@ -1187,30 +1233,60 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     $("vpEtiqueta").textContent = v("catalogoEtiqueta");
     $("vpTitulo").textContent = v("catalogoTitulo");
     $("vpTexto").textContent = v("catalogoTexto");
-    document.querySelectorAll("[data-contador]").forEach(function (c) {
+    document.querySelectorAll("#vistaTextos [data-contador]").forEach(function (c) {
       var el = $(c.getAttribute("data-contador"));
       c.textContent = el.value.length + " / " + el.maxLength;
     });
   }
   $("vistaTextos").addEventListener("input", previaTextos);
+  $("txHeroArchivo").addEventListener("change", function () {
+    if (!this.files[0]) return;
+    procesarFoto(this.files[0]).then(function (f) {
+      imagenPendiente = f;
+      $("txHeroImg").src = f.preview;
+      $("txHeroImgQuitar").hidden = false;
+      toast("Imagen lista. Pulsa Guardar todo para publicarla.", "ok");
+    }).catch(function () { toast("No se pudo leer esa imagen.", "mal"); });
+  });
+  $("txHeroImgQuitar").addEventListener("click", function () {
+    imagenPendiente = "original";
+    $("txHeroImg").src = rutaImagen(IMAGEN_ORIGINAL);
+    this.hidden = true;
+  });
   $("txRestaurar").addEventListener("click", function () {
-    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { campoTexto(k).value = ""; });
+    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { var el = campoTexto(k); if (el) el.value = ""; });
+    imagenPendiente = "original";
+    $("txHeroImg").src = rutaImagen(IMAGEN_ORIGINAL);
+    $("txHeroImgQuitar").hidden = true;
     previaTextos();
-    toast("Campos vacíos: al guardar se usará el texto original.", "ok");
+    toast("Todo vacío: al guardar se usará lo original.", "ok");
   });
-  $("txGuardar").addEventListener("click", function () {
-    var boton = this, textos = {};
-    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { textos[k] = campoTexto(k).value.trim(); });
-    if (textos.heroBotonLink && !/^https?:\/\/\S+$/i.test(textos.heroBotonLink)) {
-      toast("El enlace del botón debe empezar con https://", "mal"); campoTexto("heroBotonLink").focus(); return;
+  function guardarTextos() {
+    var botones = [$("txGuardar"), $("txGuardarArriba")], textos = {};
+    Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { var el = campoTexto(k); if (el) textos[k] = el.value.trim(); });
+    var malo = Array.prototype.filter.call(document.querySelectorAll("#vistaTextos [data-enlace]"), function (el) { return el.value.trim() && !/^https?:\/\/\S+$/i.test(el.value.trim()); })[0];
+    if (malo) { toast("Los enlaces deben empezar con https://", "mal"); malo.focus(); return; }
+    var wa = textos.whatsapp.replace(/\D/g, "");
+    if (textos.whatsapp && !/^\d{9,15}$/.test(wa)) { toast("El número de WhatsApp debe tener solo números (9 o más).", "mal"); campoTexto("whatsapp").focus(); return; }
+    textos.whatsapp = wa;
+    textos.heroImagen = textosGuardados.heroImagen || "";
+    botones.forEach(function (b) { b.disabled = true; b.textContent = "Guardando..."; });
+    var subir = Promise.resolve();
+    if (imagenPendiente === "original") textos.heroImagen = "";
+    else if (imagenPendiente) {
+      subir = api({ accion: "foto", id: "portada", tipo: imagenPendiente.ext === "jpg" ? "image/jpeg" : "image/webp", base64: imagenPendiente.base64 })
+        .then(function (r) { textos.heroImagen = r.url; });
     }
-    boton.disabled = true; boton.textContent = "Guardando...";
-    api({ accion: "textos", textos: textos }).then(function (r) {
+    subir.then(function () { return api({ accion: "textos", textos: textos }); }).then(function (r) {
       textosGuardados = r.textos || textos;
-      toast("¡Textos guardados! La tienda los muestra en menos de un minuto.", "ok");
-    }).catch(function (e) { toast("No se pudieron guardar: " + e.message, "mal"); })
-      .then(function () { boton.disabled = false; boton.textContent = "Guardar textos"; });
-  });
+      imagenPendiente = null;
+      pintarTextos();
+      toast("¡Guardado! La tienda lo muestra en menos de un minuto.", "ok");
+    }).catch(function (e) { toast("No se pudo guardar: " + e.message, "mal"); })
+      .then(function () { botones.forEach(function (b) { b.disabled = false; b.textContent = "Guardar todo"; }); });
+  }
+  $("txGuardar").addEventListener("click", guardarTextos);
+  $("txGuardarArriba").addEventListener("click", guardarTextos);
 
   // ---------- pestañas ----------
   var vistaActual = "catalogo";

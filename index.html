@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css?v=20261130-34">
-<script src="app.js?v=20261130-8" defer></script>
+<script src="app.js?v=20261130-9" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Love Fit Perú","logo":"fotos/logo.png","sameAs":["https://www.instagram.com/love_fit_peru/","https://www.tiktok.com/@love.fit.pe","https://www.facebook.com/profile.php?id=61575625453404","https://www.youtube.com/@LoveFitPer%C3%BA"],"contactPoint":{"@type":"ContactPoint","telephone":"+51984391301","contactType":"customer service","areaServed":"PE","availableLanguage":"Spanish"}}
 </script>
@@ -65,16 +65,16 @@
 
   <section class="portada" id="inicio">
     <div class="portada-texto">
-      <h1><span>Tierno</span><span>por fuera.</span><span class="rojo">Mamado</span><span>por dentro.</span></h1>
-      <p>El regalo perfecto para un gymrat: peluches mamados, llaveros de mancuernas y accesorios para llevar el gym al escritorio.</p>
+      <h1><span data-texto="heroLinea1">Tierno</span><span data-texto="heroLinea2">por fuera.</span><span class="rojo" data-texto="heroLinea3">Mamado</span><span data-texto="heroLinea4">por dentro.</span></h1>
+      <p data-texto="heroTexto">El regalo perfecto para un gymrat: peluches mamados, llaveros de mancuernas y accesorios para llevar el gym al escritorio.</p>
       <div class="acciones">
-        <a class="btn btn-tiza" href="#catalogo">Arma tu pedido</a>
+        <a class="btn btn-tiza" href="#catalogo" data-texto="heroBoton1">Arma tu pedido</a>
         <a class="btn btn-linea" id="textoHeroBoton" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1XsG1-MBqHF6Ev15bqmiJtPkK4m0kkQ7S/view">Ver catálogo noviembre</a>
       </div>
       <div class="datos beneficios">
-        <div class="beneficio"><span class="beneficio-num">01</span><p><b>Envíos</b><small>a todo el Perú</small></p></div>
-        <div class="beneficio"><span class="beneficio-num">02</span><p><b>Ediciones</b><small>únicas</small></p></div>
-        <div class="beneficio"><span class="beneficio-num">03</span><p><b>Regalo</b><small>en compras +S/129</small></p></div>
+        <div class="beneficio"><span class="beneficio-num">01</span><p><b data-texto="beneficio1Titulo">Envíos</b><small data-texto="beneficio1Texto">a todo el Perú</small></p></div>
+        <div class="beneficio"><span class="beneficio-num">02</span><p><b data-texto="beneficio2Titulo">Ediciones</b><small data-texto="beneficio2Texto">únicas</small></p></div>
+        <div class="beneficio"><span class="beneficio-num">03</span><p><b data-texto="beneficio3Titulo">Regalo</b><small data-texto="beneficio3Texto">en compras +S/129</small></p></div>
       </div>
       <a class="invita-bajar" href="#catalogo" aria-label="Bajar al catálogo"><span>Baja y arma tu barra</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
     </div>
@@ -148,24 +148,24 @@
       <p>Conoce algunos envíos, pedidos y momentos compartidos por la comunidad Love Fit en nuestras historias destacadas.</p>
     </div>
     <div class="referencias-grid">
-      <a class="referencia-card" style="--foto:url(fotos/envios-hechos.jpg)" target="_blank" rel="noopener" href="https://www.instagram.com/stories/highlights/18020682554735625/">
+      <a class="referencia-card" style="--foto:url(fotos/envios-hechos.jpg)" target="_blank" rel="noopener" data-red="redHistorias" href="https://www.instagram.com/stories/highlights/18020682554735625/">
         <span class="referencia-num">01</span>
         <span><b>Envíos hechos</b><small>Pedidos que ya salieron rumbo a todo el Perú.</small></span>
         <span class="referencia-flecha" aria-hidden="true">Ver historias ↗</span>
       </a>
-      <a class="referencia-card" style="--foto:url(fotos/pedidos-reales.jpg);--pos:center 30%" target="_blank" rel="noopener" href="https://www.instagram.com/stories/highlights/18020682554735625/">
+      <a class="referencia-card" style="--foto:url(fotos/pedidos-reales.jpg);--pos:center 30%" target="_blank" rel="noopener" data-red="redHistorias" href="https://www.instagram.com/stories/highlights/18020682554735625/">
         <span class="referencia-num">02</span>
         <span><b>Pedidos reales</b><small>Regalos, packs y accesorios preparados para cada gymrat.</small></span>
         <span class="referencia-flecha" aria-hidden="true">Ver historias ↗</span>
       </a>
-      <a class="referencia-card referencia-card--instagram" style="--foto:url(fotos/instagram-perfil.jpg);--pos:center top" target="_blank" rel="noopener" href="https://www.instagram.com/stories/highlights/18020682554735625/">
+      <a class="referencia-card referencia-card--instagram" style="--foto:url(fotos/instagram-perfil.jpg);--pos:center top" target="_blank" rel="noopener" data-red="redHistorias" href="https://www.instagram.com/stories/highlights/18020682554735625/">
         <span class="referencia-num">03</span>
         <span><b><span class="referencia-instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg></span>Love Fit en Instagram</b><small>Mira las historias destacadas y descubre más referencias.</small></span>
         <span class="referencia-flecha" aria-hidden="true">Ver historias ↗</span>
       </a>
     </div>
     <div class="referencias-puntos" id="referenciasPuntos" aria-label="Tarjetas"><button type="button" class="activo" aria-label="Tarjeta 1"></button><button type="button" aria-label="Tarjeta 2"></button><button type="button" aria-label="Tarjeta 3"></button></div>
-    <a class="referencias-cta" target="_blank" rel="noopener" href="https://www.instagram.com/love_fit_peru/">Ver más referencias en @love_fit_peru <span aria-hidden="true">↗</span></a>
+    <a class="referencias-cta" target="_blank" rel="noopener" data-red="redInstagram" href="https://www.instagram.com/love_fit_peru/">Ver más referencias en @love_fit_peru <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
@@ -186,7 +186,7 @@
       </div>
       <div class="pie-col pie-redes">
         <span class="pie-label">Síguenos</span>
-        <nav class="sociales" aria-label="Redes sociales"><a target="_blank" rel="noopener" href="https://www.instagram.com/love_fit_peru/"><span class="social-icon">◎</span><span>Instagram</span><b>↗</b></a><a target="_blank" rel="noopener" href="https://www.tiktok.com/@love.fit.pe"><span class="social-icon">♪</span><span>TikTok</span><b>↗</b></a><a target="_blank" rel="noopener" href="https://www.facebook.com/profile.php?id=61575625453404"><span class="social-icon">f</span><span>Facebook</span><b>↗</b></a><a target="_blank" rel="noopener" href="https://www.youtube.com/@LoveFitPer%C3%BA"><span class="social-icon">▶</span><span>YouTube</span><b>↗</b></a></nav>
+        <nav class="sociales" aria-label="Redes sociales"><a target="_blank" rel="noopener" data-red="redInstagram" href="https://www.instagram.com/love_fit_peru/"><span class="social-icon">◎</span><span>Instagram</span><b>↗</b></a><a target="_blank" rel="noopener" data-red="redTiktok" href="https://www.tiktok.com/@love.fit.pe"><span class="social-icon">♪</span><span>TikTok</span><b>↗</b></a><a target="_blank" rel="noopener" data-red="redFacebook" href="https://www.facebook.com/profile.php?id=61575625453404"><span class="social-icon">f</span><span>Facebook</span><b>↗</b></a><a target="_blank" rel="noopener" data-red="redYoutube" href="https://www.youtube.com/@LoveFitPer%C3%BA"><span class="social-icon">▶</span><span>YouTube</span><b>↗</b></a></nav>
       </div>
       <div class="pie-cta">
         <span class="pie-label">¿Listo para pedir?</span>

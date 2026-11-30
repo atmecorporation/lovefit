@@ -679,6 +679,32 @@ function aplicarTextos() {
     var el = document.getElementById(par[1]);
     if (el && typeof t[par[0]] === "string" && t[par[0]].trim()) el.textContent = t[par[0]].trim();
   });
+  // portada: título, texto, botones y beneficios
+  document.querySelectorAll("[data-texto]").forEach(function (el) {
+    var v = t[el.getAttribute("data-texto")];
+    if (typeof v === "string" && v.trim()) el.textContent = v.trim();
+  });
+  // imagen de fondo de la portada (se mantiene el degradado oscuro de encima)
+  var portada = document.querySelector(".portada");
+  if (portada && typeof t.heroImagen === "string" && /^(\/api\/foto\?p=fotos%2F[A-Za-z0-9._%-]+|fotos\/[A-Za-z0-9._-]+)$/.test(t.heroImagen)) {
+    var fondo = getComputedStyle(portada).backgroundImage || "";
+    var nuevo = 'url("' + t.heroImagen + '")';
+    portada.style.setProperty("background-image", /url\(/.test(fondo) ? fondo.replace(/url\([^)]*\)\s*$/, nuevo) : nuevo, "important");
+  }
+  // redes sociales (solo direcciones web)
+  document.querySelectorAll("[data-red]").forEach(function (a) {
+    var v = t[a.getAttribute("data-red")];
+    if (typeof v === "string" && /^https?:\/\/\S+$/i.test(v.trim())) a.href = v.trim();
+  });
+  // número de WhatsApp: botones, mensaje de pedido y número escrito
+  if (typeof t.whatsapp === "string" && /^\d{9,15}$/.test(t.whatsapp)) {
+    var anterior = WHATSAPP;
+    WHATSAPP = t.whatsapp;
+    document.querySelectorAll('a[href*="wa.me/' + anterior + '"]').forEach(function (a) { a.href = a.href.replace("wa.me/" + anterior, "wa.me/" + WHATSAPP); });
+    var local = WHATSAPP.replace(/^51(?=\d{9}$)/, "");
+    var escrito = local.length === 9 ? local.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : local;
+    document.querySelectorAll(".numero").forEach(function (n) { if (/^\d{3} \d{3} \d{3}$/.test(n.textContent.trim())) n.textContent = escrito; });
+  }
   // botón del inicio: texto y enlace (solo direcciones web http/https)
   var boton = document.getElementById("textoHeroBoton");
   if (boton) {
