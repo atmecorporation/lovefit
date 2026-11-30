@@ -1930,3 +1930,37 @@ body .rack-prod:focus-visible img{box-shadow:0 0 0 2px var(--lime)}
   body .referencias .referencias-cabeza{align-items:end}
   body .referencias .referencias-cabeza p{justify-self:end;max-width:400px!important;margin:0 0 6px!important}
 }
+
+/* ===== PIE DE PÁGINA: más compacto (versión final) ===== */
+body .referencias{padding-bottom:clamp(36px,4vw,56px)!important}
+body .pie{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body .pie .pie-grid{padding:44px clamp(24px,5vw,88px) 20px!important;gap:28px 40px!important;align-items:start}
+body .pie .pie-marca .pie-tagline{margin:14px 0 10px;max-width:34ch}
+body .pie .pie-col{gap:9px!important}
+body .pie .pie-cta{padding:20px!important}
+body .pie .pie-cta h3{margin:4px 0 16px!important;font-size:clamp(26px,2.2vw,34px)!important;max-width:12ch}
+body .pie .pie-cta .btn{min-height:44px}
+body .pie .pie-bottom{padding-top:16px!important}
+@media(max-width:860px){
+  body .pie{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  body .pie .pie-grid{grid-template-columns:1fr 1fr!important;gap:24px 20px!important;padding:32px 16px 16px!important}
+  body .pie .pie-marca,body .pie .pie-redes,body .pie .pie-cta,body .pie .pie-bottom{grid-column:1/-1!important}
+  /* Explora en dos columnas para ocupar menos alto */
+  body .pie .pie-col:not(.pie-redes){grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr 1fr;gap:10px 16px!important}
+  body .pie .pie-col:not(.pie-redes) .pie-label{grid-column:1/-1}
+  body .pie .pie-marca .footer-brand img{width:46px;height:46px}
+  body .pie .pie-cta{display:grid!important;gap:12px;padding:18px!important}
+  body .pie .pie-cta h3{margin:0!important;font-size:28px!important;max-width:none}
+  body .pie .pie-bottom{display:grid!important;gap:10px!important}
+  body .pie .volver-arriba{min-height:42px!important;margin-top:4px!important}
+}
+@media(max-width:860px){
+  body .pie .pie-cta .btn{width:100%!important;justify-content:center}
+  body .pie .pie-bottom .volver-arriba{width:100%!important;justify-self:stretch!important;justify-content:center}
+}
+@media(max-width:860px){
+  body .pie .pie-cta,body .pie .pie-bottom{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-items:stretch!important}
+  body .pie .pie-cta h3{margin-bottom:4px!important}
+  body .pie .pie-cta .btn,body .pie .pie-bottom .volver-arriba{display:flex!important;width:auto!important;align-self:stretch!important;justify-content:center!important;min-width:0!important}
+  body .pie .pie-bottom p{max-width:none!important}
+}
