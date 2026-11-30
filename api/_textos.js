@@ -10,7 +10,8 @@ const CAMPOS = {
   // catálogo
   catalogoEtiqueta: 60, catalogoTitulo: 90, catalogoTexto: 300,
   // redes y contacto
-  redInstagram: 300, redTiktok: 300, redFacebook: 300, redYoutube: 300, redHistorias: 300, whatsapp: 15
+  redInstagram: 300, redTiktok: 300, redFacebook: 300, redYoutube: 300, redHistorias: 300, whatsapp: 15,
+  politicaEnvios: 3000, politicaCambios: 3000, politicaPagos: 3000, politicaPrivacidad: 3000
 };
 const ENLACES = ["heroBotonLink", "redInstagram", "redTiktok", "redFacebook", "redYoutube", "redHistorias"];
 const enlaceOk = (v) => /^https?:\/\/[^\s"<>]+$/i.test(v);
@@ -22,7 +23,11 @@ function limpiarTextos(t) {
   const fuente = t && typeof t === "object" ? t : {};
   const limpio = {};
   Object.keys(CAMPOS).forEach((k) => {
-    if (typeof fuente[k] === "string") limpio[k] = fuente[k].replace(/[\u0000-\u001f]/g, " ").trim().slice(0, CAMPOS[k]);
+    if (typeof fuente[k] !== "string") return;
+    // las políticas conservan los saltos de línea (párrafos y viñetas)
+    limpio[k] = k.indexOf("politica") === 0
+      ? fuente[k].replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, CAMPOS[k])
+      : fuente[k].replace(/[\u0000-\u001f]/g, " ").trim().slice(0, CAMPOS[k]);
   });
   ENLACES.forEach((k) => { if (limpio[k] && !enlaceOk(limpio[k])) delete limpio[k]; });
   if (limpio.heroImagen && !fotoOk(limpio.heroImagen)) delete limpio.heroImagen;

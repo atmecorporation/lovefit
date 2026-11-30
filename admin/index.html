@@ -553,6 +553,15 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
         <div><label for="txHist">Historias destacadas (tarjetas de Pedidos reales)</label><input id="txHist" data-texto="redHistorias" data-enlace maxlength="300" inputmode="url" placeholder="https://..."></div>
       </div>
 
+      <div class="tarjeta">
+        <span class="etiqueta" style="color:var(--txt)">Políticas (pie de página)</span>
+        <div class="ayuda-campo">Se abren desde los enlaces del pie de la tienda. Escribe cada viñeta en una línea que empiece con <b>•</b> o <b>-</b>; las demás líneas salen como párrafos.</div>
+        <div><label for="txPol0">Envíos</label><textarea id="txPol0" data-politica="politicaEnvios" maxlength="3000" rows="7"></textarea><span class="contador" data-contador="txPol0"></span></div>
+        <div><label for="txPol1">Cambios y devoluciones</label><textarea id="txPol1" data-politica="politicaCambios" maxlength="3000" rows="7"></textarea><span class="contador" data-contador="txPol1"></span></div>
+        <div><label for="txPol2">Pagos</label><textarea id="txPol2" data-politica="politicaPagos" maxlength="3000" rows="7"></textarea><span class="contador" data-contador="txPol2"></span></div>
+        <div><label for="txPol3">Privacidad</label><textarea id="txPol3" data-politica="politicaPrivacidad" maxlength="3000" rows="7"></textarea><span class="contador" data-contador="txPol3"></span></div>
+      </div>
+
       <div class="textos-acciones">
         <button type="button" class="btn" id="txRestaurar">Volver todo a lo original</button>
         <button type="button" class="btn btn-negro" id="txGuardar">Guardar todo</button>
@@ -1294,6 +1303,19 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     redFacebook: "https://www.facebook.com/profile.php?id=61575625453404", redYoutube: "https://www.youtube.com/@LoveFitPer%C3%BA",
     redHistorias: "https://www.instagram.com/stories/highlights/18020682554735625/"
   };
+  // las políticas se muestran ya escritas para editarlas; si quedan igual al texto inicial se guardan vacías
+  var POLITICAS_ORIGINALES = {
+    "politicaEnvios": "Hacemos envíos a todo el Perú.\n• Lima: coordinamos la entrega por WhatsApp. El costo depende del distrito.\n• Provincias: enviamos por agencia (por ejemplo, Shalom). El costo del envío lo paga el cliente.\n• Despachamos tu pedido cuando se confirma el pago.\n• Te enviamos la foto de la guía o el código para que hagas el seguimiento.\nLos tiempos de entrega dependen del destino y de la agencia.",
+    "politicaCambios": "Revisa tu pedido apenas lo recibas.\n• Si llega dañado o no es lo que pediste, escríbenos por WhatsApp dentro de las 48 horas con fotos del producto y del empaque.\n• Cambiamos el producto si llegó con fallas o si nos equivocamos en tu pedido, sin costo para ti.\n• Para cambios por otro motivo, el producto debe estar sin uso y en su empaque original. El costo del envío corre por tu cuenta.\n• Las ediciones únicas no tienen cambio, salvo que lleguen con fallas.\nSi no tenemos un producto para el cambio, te devolvemos el dinero por el mismo medio de pago.",
+    "politicaPagos": "Aceptamos Yape, Plin y transferencia bancaria.\n• Al enviar tu pedido por WhatsApp te pasamos los datos para pagar.\n• Envíanos la captura del pago para confirmar tu pedido.\n• Los precios están en soles. El costo de envío no está incluido en el total del carrito.",
+    "politicaPrivacidad": "Usamos tus datos (nombre, distrito, dirección y celular) solo para coordinar y entregar tu pedido.\n• No los vendemos ni los compartimos, salvo con la agencia de envío cuando es necesario para la entrega.\n• Puedes pedirnos que los eliminemos escribiéndonos por WhatsApp.\n• La tienda guarda tu carrito y tus datos de entrega en tu propio navegador para que no tengas que escribirlos otra vez."
+  };
+  function campoPolitica(k) { return document.querySelector('#vistaTextos [data-politica="' + k + '"]'); }
+  function pintarPoliticas(original) {
+    Object.keys(POLITICAS_ORIGINALES).forEach(function (k) {
+      var el = campoPolitica(k); if (el) el.value = (!original && textosGuardados[k]) || POLITICAS_ORIGINALES[k];
+    });
+  }
   var IMAGEN_ORIGINAL = "fotos/hero-gym-logo-subtle-no-dumbbell.webp";
   var textosGuardados = {}, imagenPendiente = null, logoPendiente = null;
   var LOGO_ORIGINAL = "fotos/logo.png";
@@ -1311,6 +1333,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     logoPendiente = null;
     $("txLogoImg").src = rutaImagen(textosGuardados.logo || LOGO_ORIGINAL);
     $("txLogoQuitar").hidden = !textosGuardados.logo;
+    pintarPoliticas(false);
     previaTextos();
   }
   function previaTextos() {
@@ -1360,12 +1383,18 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     logoPendiente = "original";
     $("txLogoImg").src = rutaImagen(LOGO_ORIGINAL);
     $("txLogoQuitar").hidden = true;
+    pintarPoliticas(true);
     previaTextos();
     toast("Todo vacío: al guardar se usará lo original.", "ok");
   });
   function guardarTextos() {
     var botones = [$("txGuardar"), $("txGuardarArriba")], textos = {};
     Object.keys(TEXTOS_ORIGINALES).forEach(function (k) { var el = campoTexto(k); if (el) textos[k] = el.value.trim(); });
+    Object.keys(POLITICAS_ORIGINALES).forEach(function (k) {
+      var el = campoPolitica(k); if (!el) return;
+      var v = el.value.replace(/\r\n?/g, "\n").trim();
+      textos[k] = v === POLITICAS_ORIGINALES[k].trim() ? "" : v;
+    });
     var malo = Array.prototype.filter.call(document.querySelectorAll("#vistaTextos [data-enlace]"), function (el) { return el.value.trim() && !/^https?:\/\/\S+$/i.test(el.value.trim()); })[0];
     if (malo) { toast("Los enlaces deben empezar con https://", "mal"); malo.focus(); return; }
     var wa = textos.whatsapp.replace(/\D/g, "");

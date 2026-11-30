@@ -718,6 +718,81 @@ function aplicarTextos() {
   }
 }
 
+// ---------- políticas (pie de página) ----------
+var POLITICAS = {
+  "envios": {
+    "titulo": "Envíos",
+    "texto": "Hacemos envíos a todo el Perú.\n• Lima: coordinamos la entrega por WhatsApp. El costo depende del distrito.\n• Provincias: enviamos por agencia (por ejemplo, Shalom). El costo del envío lo paga el cliente.\n• Despachamos tu pedido cuando se confirma el pago.\n• Te enviamos la foto de la guía o el código para que hagas el seguimiento.\nLos tiempos de entrega dependen del destino y de la agencia."
+  },
+  "cambios": {
+    "titulo": "Cambios y devoluciones",
+    "texto": "Revisa tu pedido apenas lo recibas.\n• Si llega dañado o no es lo que pediste, escríbenos por WhatsApp dentro de las 48 horas con fotos del producto y del empaque.\n• Cambiamos el producto si llegó con fallas o si nos equivocamos en tu pedido, sin costo para ti.\n• Para cambios por otro motivo, el producto debe estar sin uso y en su empaque original. El costo del envío corre por tu cuenta.\n• Las ediciones únicas no tienen cambio, salvo que lleguen con fallas.\nSi no tenemos un producto para el cambio, te devolvemos el dinero por el mismo medio de pago."
+  },
+  "pagos": {
+    "titulo": "Pagos",
+    "texto": "Aceptamos Yape, Plin y transferencia bancaria.\n• Al enviar tu pedido por WhatsApp te pasamos los datos para pagar.\n• Envíanos la captura del pago para confirmar tu pedido.\n• Los precios están en soles. El costo de envío no está incluido en el total del carrito."
+  },
+  "privacidad": {
+    "titulo": "Privacidad",
+    "texto": "Usamos tus datos (nombre, distrito, dirección y celular) solo para coordinar y entregar tu pedido.\n• No los vendemos ni los compartimos, salvo con la agencia de envío cuando es necesario para la entrega.\n• Puedes pedirnos que los eliminemos escribiéndonos por WhatsApp.\n• La tienda guarda tu carrito y tus datos de entrega en tu propio navegador para que no tengas que escribirlos otra vez."
+  }
+};
+var CLAVE_POLITICA = { envios: "politicaEnvios", cambios: "politicaCambios", pagos: "politicaPagos", privacidad: "politicaPrivacidad" };
+var politicaFoco = null;
+function textoPolitica(k) {
+  var t = window.LOVEFIT_TEXTOS || {}, v = t[CLAVE_POLITICA[k]];
+  return typeof v === "string" && v.trim() ? v.trim() : POLITICAS[k].texto;
+}
+// arma el texto: las líneas que empiezan con • o - son viñetas; el resto, párrafos
+function pintarPolitica(k) {
+  var cuerpo = document.getElementById("polCuerpo");
+  cuerpo.innerHTML = "";
+  var lista = null;
+  textoPolitica(k).split(/\r?\n/).forEach(function (linea) {
+    linea = linea.trim();
+    if (!linea) { lista = null; return; }
+    if (/^[•\-*]\s*/.test(linea)) {
+      if (!lista) { lista = document.createElement("ul"); cuerpo.appendChild(lista); }
+      var li = document.createElement("li"); li.textContent = linea.replace(/^[•\-*]\s*/, ""); lista.appendChild(li);
+    } else {
+      lista = null;
+      var p = document.createElement("p"); p.textContent = linea; cuerpo.appendChild(p);
+    }
+  });
+  document.querySelectorAll("#polTabs [data-pol]").forEach(function (b) {
+    var activa = b.getAttribute("data-pol") === k;
+    b.classList.toggle("activa", activa); b.setAttribute("aria-selected", String(activa));
+  });
+  cuerpo.scrollTop = 0;
+}
+function abrirPolitica(k) {
+  var modal = document.getElementById("politicas"), fondo = document.getElementById("politicasFondo");
+  if (!modal || !POLITICAS[k]) return;
+  if (modal.hidden) politicaFoco = document.activeElement;
+  pintarPolitica(k);
+  modal.hidden = false; fondo.hidden = false;
+  requestAnimationFrame(function () { modal.classList.add("abierta"); fondo.classList.add("abierto"); });
+  document.documentElement.classList.add("carrito-abierto");
+  setTimeout(function () { modal.setAttribute("tabindex", "-1"); try { modal.focus({ preventScroll: true }); } catch (e) {} }, 60);
+}
+function cerrarPolitica() {
+  var modal = document.getElementById("politicas"), fondo = document.getElementById("politicasFondo");
+  if (!modal || modal.hidden) return false;
+  modal.classList.remove("abierta"); fondo.classList.remove("abierto");
+  document.documentElement.classList.remove("carrito-abierto");
+  setTimeout(function () { if (!modal.classList.contains("abierta")) { modal.hidden = true; fondo.hidden = true; } }, 220);
+  if (politicaFoco && politicaFoco.focus && !esTactil()) politicaFoco.focus();
+  return true;
+}
+document.addEventListener("click", function (e) {
+  var abrir = e.target.closest("[data-politica]");
+  if (abrir) { abrirPolitica(abrir.getAttribute("data-politica")); return; }
+  var tab = e.target.closest("#polTabs [data-pol]");
+  if (tab) { pintarPolitica(tab.getAttribute("data-pol")); return; }
+  if (e.target.closest("#polCerrar, #politicasFondo")) cerrarPolitica();
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarPolitica(); }, true);
+
 function iniciar() {
   aplicarTextos();
   prepararDatos();
