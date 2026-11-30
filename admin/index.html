@@ -275,6 +275,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn-eliminar:hover{background:#c9322c;border-color:#c9322c}
 
 /* ---------- pedidos: eliminar y nuevo pedido ---------- */
+.acciones-pedido{display:flex;gap:6px}
+.accion-pedido{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--linea2);background:var(--panel);color:var(--sub);cursor:pointer;padding:0}
+.accion-pedido:hover,.accion-pedido:focus-visible{border-color:var(--txt);color:var(--txt)}
 .borrar-pedido{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--linea2);background:var(--panel);color:var(--sub);cursor:pointer}
 .borrar-pedido:hover,.borrar-pedido:focus-visible{border-color:var(--rojo);color:var(--rojo);background:var(--peligro-hover)}
 .np-item{display:grid;grid-template-columns:minmax(0,1fr) 72px 38px;gap:8px;align-items:end}
@@ -293,7 +296,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ped-filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .ped-filtros button{border:1px solid var(--linea2);background:var(--panel);border-radius:20px;padding:7px 13px;cursor:pointer;font:700 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
 .ped-filtros button.activo{background:var(--fuerte);border-color:var(--fuerte);color:var(--fuerte-txt)}
-.pedido-fila{display:grid;grid-template-columns:200px minmax(0,1fr) 110px 170px 40px;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
+.pedido-fila{display:grid;grid-template-columns:200px minmax(0,1fr) 110px 170px auto;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--linea)}
 .pedido-fila:last-child{border-bottom:0}
 .pedido-fila .cod{font:700 16px/1.1 var(--cond);letter-spacing:.06em}
 .pedido-fila .cod small{display:block;color:var(--sub);font:500 13px/1.3 Barlow,sans-serif;letter-spacing:0;margin-top:3px}
@@ -342,7 +345,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .pedido-fila ul{grid-area:items}
   .pedido-fila .monto{grid-area:monto}
   .pedido-fila select{grid-area:estado}
-  .pedido-fila .borrar-pedido{grid-area:borrar;justify-self:end}
+  .pedido-fila .acciones-pedido{grid-area:borrar;justify-self:end}
   .top .btn{padding:9px 12px}
   .layout{display:block;min-height:0}
 
@@ -1468,7 +1471,11 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
             return '<option value="' + o[0] + '"' + (o[0] === est ? " selected" : "") + '>' + o[1] + '</option>';
           }).join("") +
         '</select>' +
-        '<button type="button" class="borrar-pedido" data-borrar="' + esc(p.codigo) + '" aria-label="Eliminar pedido ' + esc(p.codigo) + '" title="Eliminar pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button></div>';
+        '<div class="acciones-pedido">' +
+          '<button type="button" class="accion-pedido" data-editar="' + esc(p.codigo) + '" aria-label="Editar pedido ' + esc(p.codigo) + '" title="Editar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>' +
+          '<button type="button" class="accion-pedido" data-imprimir="' + esc(p.codigo) + '" aria-label="Imprimir nota de venta ' + esc(p.codigo) + '" title="Imprimir nota de venta"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg></button>' +
+          '<button type="button" class="borrar-pedido" data-borrar="' + esc(p.codigo) + '" aria-label="Eliminar pedido ' + esc(p.codigo) + '" title="Eliminar pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button>' +
+        '</div></div>';
     }).join("") : '<div class="vacio">' + (pedidos.length ? "No hay pedidos con ese filtro." : "Todavía no hay pedidos en " + nombreMes(mesPedidos) + ".<br>Aparecerán aquí cuando un cliente pulse \u201cPedir por WhatsApp\u201d.") + '</div>';
 
     var conteo = {};
@@ -1541,6 +1548,62 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     });
   });
 
+  $("listaPedidos").addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-editar]"), im = e.target.closest("[data-imprimir]");
+    var cod = ed ? ed.getAttribute("data-editar") : im ? im.getAttribute("data-imprimir") : null;
+    if (!cod) return;
+    var p = pedidos.filter(function (x) { return x.codigo === cod; })[0];
+    if (!p) return;
+    if (ed) abrirFormPedido(p); else imprimirNota(p);
+  });
+
+  // ---------- nota de venta para imprimir ----------
+  function htmlNota(p) {
+    var c = p.cliente || {}, t = textosGuardados || {};
+    var wa = (t.whatsapp || "51984391301").replace(/^51(?=\d{9}$)/, "").replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3");
+    var logo = (document.querySelector("[data-logo]") || {}).src || "";
+    var fecha = "";
+    try { fecha = new Date(p.fecha).toLocaleString("es-PE", { timeZone: "America/Lima", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { fecha = p.fecha; }
+    var filas = p.items.map(function (i) {
+      return '<tr><td class="c">' + i.q + '</td><td>' + esc(i.n) + (i.v ? '<small>' + esc(i.v) + '</small>' : "") + '</td><td class="n">' + (i.p / 100).toFixed(2) + '</td><td class="n">' + (i.p * i.q / 100).toFixed(2) + '</td></tr>';
+    }).join("");
+    var datosCliente = [["Cliente", c.nombre], ["Entrega", c.lugar], ["Dirección", c.direccion], ["Pago", c.pago], ["Nota", c.nota]]
+      .filter(function (d) { return d[1]; }).map(function (d) { return '<div><span>' + d[0] + '</span>' + esc(d[1]) + '</div>'; }).join("");
+    var estados = { nuevo: "Por confirmar", vendido: "Vendido", "no-concretado": "No concretado" };
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Nota de venta ' + esc(p.codigo) + '</title><style>' +
+      '@page{size:80mm auto;margin:4mm}*{box-sizing:border-box}body{margin:0;font:12px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff}' +
+      '.nota{width:72mm;margin:0 auto;padding:2mm 0}.cab{text-align:center;border-bottom:1px dashed #000;padding-bottom:3mm;margin-bottom:3mm}' +
+      '.cab img{width:22mm;height:22mm;object-fit:contain;filter:brightness(0);margin-bottom:1mm}.cab b{display:block;font-size:14px;letter-spacing:.04em}' +
+      '.cab small{display:block}.tit{text-align:center;font-weight:700;font-size:13px;letter-spacing:.06em;margin:0 0 1mm}.cod{text-align:center;margin-bottom:3mm}' +
+      '.cli{border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2mm 0;margin-bottom:2mm}.cli div{display:flex;gap:2mm}.cli span{min-width:16mm;font-weight:700}' +
+      'table{width:100%;border-collapse:collapse;font-size:inherit}th{font-size:10px;text-align:left;border-bottom:1px solid #000;padding:1mm 0}td{padding:1.2mm 0;vertical-align:top}' +
+      'td small{display:block;color:#333}.c{width:7mm;text-align:center}.n{text-align:right;white-space:nowrap;padding-left:2mm}' +
+      '.tot{display:flex;justify-content:space-between;border-top:1px solid #000;margin-top:2mm;padding-top:2mm;font-size:15px;font-weight:700}' +
+      '.pie{text-align:center;margin-top:4mm;border-top:1px dashed #000;padding-top:3mm}.pie em{display:block;font-size:9px;font-style:normal;color:#333;margin-top:2mm}' +
+      '</style></head><body><div class="nota">' +
+      '<div class="cab">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : "") + '<b>LOVE FIT PERÚ S.A.C.</b><small>RUC 20615633012</small><small>WhatsApp ' + esc(wa) + '</small><small>lovefitperu.vercel.app</small></div>' +
+      '<p class="tit">NOTA DE VENTA</p><div class="cod">N.° ' + esc(p.codigo) + '<br>' + esc(fecha) + ' · ' + esc(estados[p.estado || "nuevo"] || "") + '</div>' +
+      (datosCliente ? '<div class="cli">' + datosCliente + '</div>' : "") +
+      '<table><thead><tr><th class="c">Cant</th><th>Descripción</th><th class="n">P.U.</th><th class="n">Importe</th></tr></thead><tbody>' + filas + '</tbody></table>' +
+      '<div class="tot"><span>TOTAL</span><span>S/ ' + (p.total / 100).toFixed(2) + '</span></div>' +
+      '<div class="pie">¡Gracias por tu compra!<em>Documento interno de venta. No es un comprobante de pago electrónico SUNAT.</em></div>' +
+      '</div></body></html>';
+  }
+  function imprimirNota(p) {
+    var marco = document.createElement("iframe");
+    marco.setAttribute("aria-hidden", "true");
+    marco.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    document.body.appendChild(marco);
+    var doc = marco.contentWindow.document;
+    doc.open(); doc.write(htmlNota(p)); doc.close();
+    var imprimir = function () {
+      try { marco.contentWindow.focus(); marco.contentWindow.print(); } catch (e) { toast("No se pudo abrir la impresión.", "mal"); }
+      setTimeout(function () { marco.remove(); }, 1500);
+    };
+    var img = doc.querySelector("img");
+    if (img && !img.complete) { img.onload = img.onerror = imprimir; setTimeout(imprimir, 2500); } else setTimeout(imprimir, 150);
+  }
+
   // ---------- nuevo pedido manual ----------
   var npItems = [];
   function hoyLima() {
@@ -1561,33 +1624,41 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
       }).join("") + '</optgroup>';
     }).join("");
   }
-  function npTotal() { return npItems.reduce(function (s, x) { var it = productoPorId(x.id); return s + (it ? it.p * x.q : 0); }, 0); }
+  // al editar, los productos que ya estaban conservan su nombre y precio original
+  var pedidoEditando = null, npPrevios = {};
+  function itemPrevio(x) { return npPrevios[x.id + "~" + (x.v || "")]; }
+  function precioItem(x) { var pr = itemPrevio(x); if (pr) return pr.p; var it = productoPorId(x.id); return it ? it.p : 0; }
+  function npTotal() { return npItems.reduce(function (s, x) { return s + (x.id ? precioItem(x) * x.q : 0); }, 0); }
+  function diaLima(iso) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
   function pintarNuevoPedido() {
-    $("fichaTitulo").textContent = "Nuevo pedido";
+    var p = pedidoEditando ? pedidoEditando.pedido : null, c = (p && p.cliente) || {};
+    $("fichaTitulo").textContent = p ? "Editar pedido " + p.codigo : "Nuevo pedido";
     $("fichaCuerpo").innerHTML =
       '<div class="tarjeta"><div class="dos">' +
-        '<div><label for="npFecha">Fecha</label><input type="date" id="npFecha" value="' + hoyLima() + '"></div>' +
+        '<div><label for="npFecha">Fecha</label><input type="date" id="npFecha" value="' + (p ? diaLima(p.fecha) : hoyLima()) + '"></div>' +
         '<div><label for="npEstado">Estado</label><select id="npEstado"><option value="vendido">Vendido</option><option value="nuevo">Por confirmar</option><option value="no-concretado">No concretado</option></select></div>' +
       '</div></div>' +
       '<div class="tarjeta"><span class="etiqueta">Cliente</span>' +
-        '<div><label for="npNombre">Nombre</label><input id="npNombre" maxlength="60"></div>' +
-        '<div class="dos"><div><label for="npLugar">Distrito o ciudad</label><input id="npLugar" maxlength="60"></div>' +
+        '<div><label for="npNombre">Nombre</label><input id="npNombre" maxlength="60" value="' + esc(c.nombre || "") + '"></div>' +
+        '<div class="dos"><div><label for="npLugar">Distrito o ciudad</label><input id="npLugar" maxlength="60" value="' + esc(c.lugar || "") + '"></div>' +
         '<div><label for="npPago">Pago</label><select id="npPago"><option value="">—</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option></select></div></div>' +
-        '<div><label for="npDireccion">Dirección (opcional)</label><input id="npDireccion" maxlength="120"></div>' +
-        '<div><label for="npNota">Nota (opcional)</label><input id="npNota" maxlength="200" placeholder="Ej. vendido por Instagram"></div>' +
+        '<div><label for="npDireccion">Dirección (opcional)</label><input id="npDireccion" maxlength="120" value="' + esc(c.direccion || "") + '"></div>' +
+        '<div><label for="npNota">Nota (opcional)</label><input id="npNota" maxlength="200" placeholder="Ej. vendido por Instagram" value="' + esc(c.nota || "") + '"></div>' +
       '</div>' +
       '<div class="tarjeta"><span class="etiqueta">Productos</span><div id="npLista" style="display:flex;flex-direction:column;gap:12px"></div>' +
         '<button type="button" class="btn" id="npAgregar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar producto</button>' +
         '<div class="np-total"><span class="etiqueta" style="margin:0">Total</span><b id="npTotal">S/ 0.00</b></div>' +
       '</div>' +
-      '<button type="button" class="btn btn-negro" id="npGuardar" style="padding:14px;font-size:16px">Guardar pedido</button>';
+      '<button type="button" class="btn btn-negro" id="npGuardar" style="padding:14px;font-size:16px">' + (p ? "Guardar cambios" : "Guardar pedido") + '</button>';
+    if (p) { $("npEstado").value = p.estado || "nuevo"; $("npPago").value = c.pago || ""; }
     pintarItemsPedido();
   }
   function pintarItemsPedido() {
     $("npLista").innerHTML = npItems.map(function (x, i) {
-      var it = productoPorId(x.id), vs = it && it.v && it.v.length ? it.v : [];
+      var it = productoPorId(x.id), vs = it && it.v && it.v.length ? it.v : [], pr = itemPrevio(x);
+      var extra = x.id && !it && pr ? '<option value="' + esc(x.id) + '" selected>' + esc(pr.n) + ' · ' + soles(pr.p) + ' (ya no está en el catálogo)</option>' : "";
       return '<div class="np-item" data-i="' + i + '">' +
-        '<div><label>Producto</label><select data-np="id">' + opcionesProductos(x.id) + '</select></div>' +
+        '<div><label>Producto' + (pr && it && pr.p !== it.p ? ' · precio del pedido ' + soles(pr.p) : "") + '</label><select data-np="id">' + extra + opcionesProductos(x.id) + '</select></div>' +
         '<div><label>Cant.</label><input type="number" min="1" max="99" data-np="q" value="' + x.q + '"></div>' +
         '<button type="button" class="borrar-pedido" data-np-quitar="' + i + '" aria-label="Quitar producto">×</button>' +
         (vs.length ? '<div class="np-var"><label>' + esc(it.vt || "Opción") + '</label><select data-np="v"><option value="">Elige…</option>' + vs.map(function (v) { return '<option' + (v === x.v ? " selected" : "") + '>' + esc(v) + '</option>'; }).join("") + '</select></div>' : "") +
@@ -1595,13 +1666,17 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     }).join("") || '<p class="ayuda-campo" style="margin:0">Todavía no agregaste productos.</p>';
     $("npTotal").textContent = soles(npTotal());
   }
-  $("nuevoPedido").addEventListener("click", function () {
-    npItems = [{ id: "", v: "", q: 1 }];
+  function abrirFormPedido(p) {
+    pedidoEditando = p ? { pedido: p, mes: mesPedidos } : null;
+    npPrevios = {};
+    if (p) (p.items || []).forEach(function (i) { npPrevios[i.id + "~" + (i.v || "")] = i; });
+    npItems = p ? p.items.map(function (i) { return { id: i.id, v: i.v || "", q: i.q }; }) : [{ id: "", v: "", q: 1 }];
     editando = { tipo: "pedido" };
     pintarNuevoPedido();
     $("listoFicha").textContent = "Cancelar";
     abrirFicha();
-  });
+  }
+  $("nuevoPedido").addEventListener("click", function () { abrirFormPedido(null); });
   $("fichaCuerpo").addEventListener("change", function (e) {
     if (!editando || editando.tipo !== "pedido") return;
     var fila = e.target.closest(".np-item"); if (!fila) return;
@@ -1618,17 +1693,26 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
     if (!e.target.closest("#npGuardar")) return;
     var items = npItems.filter(function (x) { return x.id; });
     if (!items.length) { toast("Agrega al menos un producto.", "mal"); return; }
-    var sinOpcion = items.filter(function (x) { var it = productoPorId(x.id); return it && it.v && it.v.length && !x.v; })[0];
+    var sinOpcion = items.filter(function (x) { var it = productoPorId(x.id); return !itemPrevio(x) && it && it.v && it.v.length && !x.v; })[0];
     if (sinOpcion) { toast('Elige la opción de "' + productoPorId(sinOpcion.id).n + '".', "mal"); return; }
-    var boton = $("npGuardar"); boton.disabled = true; boton.textContent = "Guardando...";
-    api({
-      accion: "nuevoPedido", fecha: $("npFecha").value, estado: $("npEstado").value, items: items,
+    var boton = $("npGuardar"), textoBoton = boton.textContent; boton.disabled = true; boton.textContent = "Guardando...";
+    var datos = {
+      accion: pedidoEditando ? "editarPedido" : "nuevoPedido", fecha: $("npFecha").value, estado: $("npEstado").value, items: items,
       cliente: { nombre: $("npNombre").value, lugar: $("npLugar").value, direccion: $("npDireccion").value, pago: $("npPago").value, nota: $("npNota").value }
-    }).then(function (r) {
+    };
+    if (pedidoEditando) { datos.mes = pedidoEditando.mes; datos.codigo = pedidoEditando.pedido.codigo; }
+    api(datos).then(function (r) {
+      var eraEdicion = !!pedidoEditando;
+      pedidoEditando = null;
       cerrarFicha();
-      if (r.mes === mesPedidos) { pedidos = r.pedidos; pintarPedidos(); } else cargarPedidos(r.mes, true);
-      toast("Pedido " + r.pedido.codigo + " agregado.", "ok");
-    }).catch(function (err) { toast("No se pudo guardar: " + err.message, "mal"); boton.disabled = false; boton.textContent = "Guardar pedido"; });
+      if (eraEdicion) {
+        if (r.mesOriginal === mesPedidos) { pedidos = r.pedidos; pintarPedidos(); }
+        toast(r.mes !== r.mesOriginal ? "Pedido " + r.pedido.codigo + " guardado y movido a " + nombreMes(r.mes) + "." : "Pedido " + r.pedido.codigo + " actualizado.", "ok");
+      } else {
+        if (r.mes === mesPedidos) { pedidos = r.pedidos; pintarPedidos(); } else cargarPedidos(r.mes, true);
+        toast("Pedido " + r.pedido.codigo + " agregado.", "ok");
+      }
+    }).catch(function (err) { toast("No se pudo guardar: " + err.message, "mal"); boton.disabled = false; boton.textContent = textoBoton; });
   });
 
   // ---------- publicar ----------

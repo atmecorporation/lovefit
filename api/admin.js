@@ -112,6 +112,61 @@ module.exports = async function handler(req, res) {
       return responder(res, 200, { ok: true, pedidos });
     }
 
+    if (body.accion === "editarPedido") {
+      const mesOriginal = String(body.mes || "");
+      const { pedidos: listaOriginal } = await leerMes(mesOriginal);
+      const original = listaOriginal.find((p) => p.codigo === body.codigo);
+      if (!original) return responder(res, 404, { error: "Pedido no encontrado." });
+      // los productos que ya estaban conservan su nombre y precio original; los nuevos toman el del catálogo
+      const previos = {};
+      (original.items || []).forEach((i) => { previos[i.id + "~" + (i.v || "")] = i; });
+      const indice = {};
+      (await catalogo(req)).forEach((g) => (g.items || []).forEach((it) => { indice[it.id] = it; }));
+      const items = [];
+      for (const x of (Array.isArray(body.items) ? body.items.slice(0, 60) : [])) {
+        const q = Math.floor(Number(x && x.q));
+        if (!(q >= 1 && q <= 99)) continue;
+        const v = typeof x.v === "string" ? x.v : "";
+        const previo = previos[(x && x.id) + "~" + v];
+        if (previo) { items.push({ id: previo.id, n: previo.n, v: previo.v || "", q, p: previo.p }); continue; }
+        const it = indice[x && x.id];
+        if (!it) continue;
+        const opciones = Array.isArray(it.v) ? it.v : [];
+        if (opciones.length && !opciones.includes(v)) return responder(res, 400, { error: `Elige la opción de "${it.n}".` });
+        items.push({ id: it.id, n: it.n, v: opciones.length ? v : "", q, p: it.p });
+      }
+      if (!items.length) return responder(res, 400, { error: "El pedido debe tener al menos un producto." });
+      const c = body.cliente && typeof body.cliente === "object" ? body.cliente : {};
+      const texto = (v, max) => String(typeof v === "string" ? v : "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+      const cliente = {
+        nombre: texto(c.nombre, 60), lugar: texto(c.lugar, 60), direccion: texto(c.direccion, 120),
+        pago: ["Yape", "Plin", "Transferencia", "Efectivo"].includes(c.pago) ? c.pago : "", nota: texto(c.nota, 200)
+      };
+      let fecha = new Date(original.fecha);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "")) {
+        // si no cambió el día, se mantiene la hora original
+        const diaOriginal = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(fecha);
+        if (body.fecha !== diaOriginal) fecha = new Date(body.fecha + "T12:00:00-05:00");
+      }
+      if (isNaN(fecha.getTime())) return responder(res, 400, { error: "Fecha inválida." });
+      const editado = Object.assign({}, original, {
+        fecha: fecha.toISOString(), cliente, items,
+        total: items.reduce((s, i) => s + i.p * i.q, 0),
+        estado: ESTADOS.includes(body.estado) ? body.estado : original.estado,
+        editado: new Date().toISOString()
+      });
+      const mesNuevo = mesDe(fecha);
+      let pedidos;
+      if (mesNuevo === mesOriginal) {
+        pedidos = await modificarMes(mesOriginal, (lista) => lista.map((p) => p.codigo === original.codigo ? editado : p));
+      } else {
+        // cambia de mes: se agrega en el nuevo y se quita del anterior
+        await modificarMes(mesNuevo, (lista) => lista.filter((p) => p.codigo !== original.codigo).concat(editado));
+        pedidos = await modificarMes(mesOriginal, (lista) => lista.filter((p) => p.codigo !== original.codigo));
+      }
+      return responder(res, 200, { ok: true, mes: mesNuevo, mesOriginal, pedido: editado, pedidos });
+    }
+
     if (body.accion === "nuevoPedido") {
       // productos y precios desde el catálogo del servidor
       const indice = {};
