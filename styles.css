@@ -1847,3 +1847,55 @@ body .proceso li span{max-width:30ch;margin:0 auto;color:#b8bcc4!important;font-
 .haltera::before{left:calc(50% - min(var(--hueco) + 14px + var(--n) * 12px, 50%))!important;right:calc(50% - min(var(--hueco) + 14px + var(--n) * 12px, 50%))!important;transition:left .35s cubic-bezier(.22,.61,.36,1),right .35s cubic-bezier(.22,.61,.36,1)}
 .lado.izq{right:calc(50% + var(--hueco))!important}
 .lado.der{left:calc(50% + var(--hueco))!important}
+
+
+/* ===== "¿CUÁNTO PESO AGUANTA TU BOLSILLO?" (versión final) ===== */
+body .rack{display:grid!important;gap:14px!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+body .rack-fila{display:grid!important;grid-template-columns:250px minmax(0,1fr)!important;align-items:center;gap:24px!important;min-height:0!important;padding:18px 20px!important;background:#121418!important;border:1px solid #ffffff12!important;border-left:0!important;border-radius:16px!important;position:relative;overflow:hidden}
+body .rack-fila::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--color)}
+body .rack-fila::after{display:none!important}
+body .rack-fila:hover{background:#15181d!important}
+body .rack-cab{display:flex;align-items:center;gap:16px}
+/* el disco crece con el presupuesto */
+body .rack-fila .plato{flex:none;width:var(--d)!important;height:var(--d)!important;margin:0 calc((88px - var(--d)) / 2)}
+body .rack-fila[data-disco="1"]{--d:52px}
+body .rack-fila[data-disco="2"]{--d:64px}
+body .rack-fila[data-disco="3"]{--d:76px}
+body .rack-fila[data-disco="4"]{--d:88px}
+body .rack-fila h3{margin:0;font-size:26px!important;line-height:.95!important}
+body .rack-fila .rango{margin-top:6px;color:#9da2aa!important;font:600 14px/1.2 var(--cond)!important;letter-spacing:.02em}
+/* mini tarjetas de producto en fila */
+body .rack-items{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 4px;scrollbar-width:none}
+body .rack-items::-webkit-scrollbar{display:none}
+body .rack-prod{position:relative;flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;min-height:0!important;padding:0!important;background:none!important;border:0!important;border-radius:10px!important;color:var(--tiza)!important;text-align:left;cursor:pointer;transform:none!important}
+body .rack-prod::before{display:none!important}
+body .rack-prod img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#0e0f12;box-shadow:0 0 0 1px #ffffff12;transition:box-shadow .2s,transform .3s}
+body .rack-prod span{font:700 13px/1.15 var(--cond);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
+body .rack-prod b{color:var(--lime);font:700 14px/1 var(--cond)}
+body .rack-prod i{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#08090bcc;color:#fff;font:700 18px/1 var(--cond);font-style:normal;transition:background .2s,color .2s}
+body .rack-prod:hover img,body .rack-prod:focus-visible img{box-shadow:0 0 0 2px var(--color)}
+body .rack-prod:hover i,body .rack-prod:focus-visible i{background:var(--lime);color:var(--ink)}
+@media(max-width:860px){
+  body .rack-fila{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;padding:16px 0 16px 16px!important}
+  body .rack-cab{padding-right:16px}
+  body .rack-fila .plato{margin:0}
+  body .rack-fila[data-disco="1"]{--d:44px}
+  body .rack-fila[data-disco="2"]{--d:52px}
+  body .rack-fila[data-disco="3"]{--d:60px}
+  body .rack-fila[data-disco="4"]{--d:68px}
+  body .rack-fila h3{font-size:24px!important}
+  body .rack-items{padding-right:16px}
+  body .rack-prod{flex-basis:118px}
+}
+body .rack-fila[data-disco="1"]{--d:46px}
+body .rack-fila[data-disco="2"]{--d:62px}
+body .rack-fila[data-disco="3"]{--d:78px}
+body .rack-fila[data-disco="4"]{--d:94px}
+body .rack-fila .plato{margin:0 calc((94px - var(--d)) / 2)!important;background-size:contain!important}
+@media(max-width:860px){
+  body .rack-fila[data-disco="1"]{--d:40px}
+  body .rack-fila[data-disco="2"]{--d:50px}
+  body .rack-fila[data-disco="3"]{--d:60px}
+  body .rack-fila[data-disco="4"]{--d:70px}
+  body .rack-fila .plato{margin:0 calc((70px - var(--d)) / 2)!important}
+}

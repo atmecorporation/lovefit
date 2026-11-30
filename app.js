@@ -38,11 +38,12 @@ var REGALO_DESDE = 12900; // céntimos: el regalo aplica en compras mayores a S/
 
 // Los productos viven en productos.js (editable desde /admin).
 var GRUPOS = [];
+// "¿Cuánto peso aguanta tu bolsillo?": rangos de precio (en céntimos). Los productos se reparten solos.
 var RACK = [
-  { t: "Calentamiento", r: "Hasta S/30", c: "var(--verde)", ids: ["llavero-mancuerna", "llavero-hexagonal", "pulsera", "collar-disco"] },
-  { t: "Serie de trabajo", r: "De S/35 a S/59", c: "var(--amarillo)", ids: ["mancuerna-peluche", "llavero-barra", "llavero-oso", "pack-black-1", "mini-rack", "mono-mamado"] },
-  { t: "Carga pesada", r: "De S/80 a S/85", c: "var(--azul)", ids: ["oso-mamado", "gato-mamado"] },
-  { t: "Récord personal", r: "S/119", c: "var(--rojo)", ids: ["rack-squat"] }
+  { t: "Calentamiento", c: "var(--verde)", desde: 0, hasta: 3000, disco: 1 },
+  { t: "Serie de trabajo", c: "var(--amarillo)", desde: 3001, hasta: 6000, disco: 2 },
+  { t: "Carga pesada", c: "var(--azul)", desde: 6001, hasta: 10000, disco: 3 },
+  { t: "Récord personal", c: "var(--rojo)", desde: 10001, hasta: Infinity, disco: 4 }
 ];
 
 var indice = {}, carrito = {};   // carrito: { "id" o "id~Variante": cantidad }
@@ -53,7 +54,18 @@ function prepararDatos() {
     return copia;
   }).filter(function (g) { return g.items.length; });
   GRUPOS.forEach(function (g) { g.items.forEach(function (it) { it.grupo = g; indice[it.id] = it; }); });
-  RACK.forEach(function (f) { f.ids = f.ids.filter(function (id) { return indice[id]; }); });
+  RACK.forEach(function (f) {
+    var lista = [];
+    GRUPOS.forEach(function (g) { g.items.forEach(function (it) { if (!agotado(it) && it.p >= f.desde && it.p <= f.hasta) lista.push(it); }); });
+    // sin repetidos por nombre (hay productos que aparecen en dos categorías) y del más barato al más caro
+    var vistos = {};
+    f.items = lista.sort(function (a, b) { return a.p - b.p; }).filter(function (it) { var k = it.n.toLowerCase(); if (vistos[k]) return false; vistos[k] = 1; return true; });
+    // máximo 10 por rango, repartidos entre el más barato y el más caro para que haya variedad
+    if (f.items.length > 10) {
+      var todos = f.items, n = todos.length;
+      f.items = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return todos[Math.round(i * (n - 1) / 9)]; });
+    }
+  });
 }
 function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 // Etiqueta de las tarjetas y menú de cada categoría (editables en /admin; si no hay valor, se usa el criterio antiguo).
@@ -436,9 +448,16 @@ function montar() {
           (it.a ? '<s>' + soles(it.a) + '</s>' : "") + soles(it.p) + '</div><div data-control="' + it.id + '"></div></div></div></article>';
       }).join("") + '</div></section>';
   }).join("");
-  document.getElementById("rack").innerHTML = RACK.map(function (f) {
-    return '<div class="rack-fila" style="--color:' + f.c + '"><div class="plato"></div><div><h3>' + f.t + '</h3><div class="rango">' + f.r + '</div></div><div class="rack-items">' +
-      f.ids.map(function (id) { return '<button type="button" data-sumar="' + id + '">' + esc(indice[id].n) + ' · ' + soles(indice[id].p) + '</button>'; }).join("") + '</div></div>';
+  document.getElementById("rack").innerHTML = RACK.filter(function (f) { return f.items.length; }).map(function (f) {
+    var min = f.items[0].p, max = f.items[f.items.length - 1].p;
+    var rango = f.hasta === Infinity ? "Desde " + soles(min).replace(".00", "") : "Hasta " + soles(f.hasta).replace(".00", "");
+    return '<div class="rack-fila" style="--color:' + f.c + '" data-disco="' + f.disco + '">' +
+      '<div class="rack-cab"><div class="plato" aria-hidden="true"></div><div><h3>' + f.t + '</h3><div class="rango">' + rango + ' · ' + f.items.length + ' regalo' + (f.items.length > 1 ? "s" : "") + '</div></div></div>' +
+      '<div class="rack-items">' + f.items.map(function (it) {
+        return '<button type="button" class="rack-prod" data-sumar="' + it.id + '" aria-label="Agregar ' + esc(it.n) + ', ' + soles(it.p) + '">' +
+          '<img src="' + esc(foto(it)) + '" alt="" loading="lazy" decoding="async"><span>' + esc(it.n) + '</span>' +
+          '<b>' + soles(it.p) + '</b><i aria-hidden="true">+</i></button>';
+      }).join("") + '</div></div>';
   }).join("");
 }
 
